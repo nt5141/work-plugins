@@ -69,10 +69,11 @@ trigger AccountTrigger on Account (
 ```
 
 ```apex
-// One small, single-purpose action class
+// One small, single-purpose action class.
+// TAF interfaces take List<SObject> (checked against TriggerAction.cls on 2026-12-15), so cast inside.
 public with sharing class TA_Account_SetDefaults implements TriggerAction.BeforeInsert {
-    public void beforeInsert(List<Account> newList) {
-        for (Account acc : newList) {
+    public void beforeInsert(List<SObject> triggerNew) {
+        for (Account acc : (List<Account>) triggerNew) {
             if (acc.Rating == null) { acc.Rating = 'Cold'; }
         }
     }
@@ -311,9 +312,9 @@ Take the real IDs from each project's README at install time.
 
 - **Verified by search on 2026-12-15:** repository owners and URLs, purposes, licenses and the existence of the docs sites for all four frameworks.
 - **Repo move.** The Trigger Actions Framework appears under two repo names (`apex-trigger-actions-framework` and `trigger-actions-framework`). Check which is canonical before pinning, since a plugin that stores the URL will break if GitHub redirects change.
+- **Verified against source on 2026-12-15:** TAF `TriggerAction` interface signatures (all take `List<SObject>`), and TAF custom metadata field names (`Trigger_Action__mdt`: `Apex_Class_Name__c`, `Order__c`, `Flow_Name__c`, `Description__c`, `Bypass_Execution__c`, and one `MetadataRelationship` field per context such as `Before_Insert__c`; `sObject_Trigger_Setting__mdt`: `Object_API_Name__c`, `Object_Namespace__c`, `Bypass_Execution__c`). SOQL Lib selector template and mock API (`SOQL.mock(SOQL_<Object>.MOCK_ID).thenReturn(...)`), from the repo's own `.claude/skills/`. SOQL Lib's default is user mode. Its selector template switches to `systemMode(); withoutSharing();`.
 - **Not verified (written from general knowledge, so confirm in the docs):**
-  - exact interface and class names in the code samples,
-  - the default sharing and security behavior of SOQL Lib queries,
+  - other class names in the code samples,
   - the exact Apex Mockery class and method names (this file deliberately gives no code for Mockery),
   - which Nebula Logger features are missing from the managed package,
   - the permission set names.
