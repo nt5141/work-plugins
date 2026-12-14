@@ -1,4 +1,12 @@
 {
+  "extraKnownMarketplaces": {
+    "work-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "nt5141/work-plugins"
+      }
+    }
+  },
   "enabledPlugins": {
     "sfstack@work-plugins": true
   }
