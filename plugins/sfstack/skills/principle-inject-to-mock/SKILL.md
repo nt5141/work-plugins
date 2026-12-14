@@ -5,10 +5,11 @@ description: Apply when designing an Apex service or domain class, or when reach
 
 # Inject to mock
 
-A class receives its collaborators (selectors, other services, HTTP clients) through its constructor or a settable field typed as an interface or virtual class. It does not construct them inside methods. Tests then swap in Apex Mockery stubs and run without the database.
+A class receives its collaborators (other services, HTTP clients, repositories) through its constructor or a settable field typed as an interface or virtual class. It does not construct them inside methods. Tests then swap in Apex Mockery stubs and run without the database.
 
 **Check**
-- No `new SomeService()` or `new SOQL_Account()` inside business methods. A default constructor may build the real collaborators, with a second constructor or a `@TestVisible` field for injection.
+- No `new SomeService()` inside business methods. A default constructor may build the real collaborators, with a second constructor or a `@TestVisible` field for injection.
+- SOQL Lib selectors are the exception. They have a private constructor and a static `query()`, so the Stub API can't mock them and they aren't injected. Call `SOQL_<Object>.query()` directly, and replace results in tests with `SOQL.mock(SOQL_<Object>.MOCK_ID)` ([scaffold-selector](../scaffold-selector/SKILL.md)).
 - Collaborators are typed as interfaces or `virtual` classes, so the Stub API can mock them.
 - No `Test.isRunningTest()` branches. Each one means a dependency should be injected.
 - Callouts go through an injectable client, so tests never depend on `HttpCalloutMock` ordering inside business logic.

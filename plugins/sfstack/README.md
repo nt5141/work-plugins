@@ -80,7 +80,7 @@ Start any non-trivial Salesforce task with `/sfstack:sf-mode`:
 
 ## Autonomy
 
-sfstack proceeds on its own with local edits, feature-branch commits, scratch org deploys, validate-only deploys, and read-only queries. It always asks before deploying to a shared org, changing org data or settings, installing packages, or pushing a branch.
+sfstack proceeds on its own with local edits, feature-branch commits, read-only queries, anything in a scratch org, and validate-only deploys to sandboxes. It always asks before deploying to a sandbox or production org, running any command against production (validate-only included, with Developer Edition treated as production), writing data or running anonymous Apex outside a scratch org, changing org settings, installing packages, or pushing a branch.
 
 ## Reference docs
 

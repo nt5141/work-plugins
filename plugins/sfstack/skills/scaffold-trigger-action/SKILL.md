@@ -9,7 +9,7 @@ Inputs: the object API name, the trigger contexts (before or after, insert, upda
 
 ## 1. Prechecks (stop on any failure)
 
-1. **Existing triggers.** `Grep` for `trigger \w+ on <Object>\b` under the package directories in `sfdx-project.json`. If a trigger exists whose body is anything other than `new MetadataTriggerHandler().run();`, stop. Tell the user the object has a legacy trigger and route to the [Refactor to framework](../sf-mode/playbooks/refactor-to-framework.md) playbook. Never add a second trigger.
+1. **Existing triggers.** `Grep` case-insensitively (`-i`) for `trigger\s+\w+\s+on\s+<Object>\b` under the package directories in `sfdx-project.json`. If a trigger exists whose body is anything other than `new MetadataTriggerHandler().run();`, stop. Tell the user the object has a legacy trigger and route to the [Refactor to framework](../sf-mode/playbooks/refactor-to-framework.md) playbook. Its first unit converts the trigger to the handler call, and after that this skill runs normally. Never add a second trigger.
 2. **TAF installed.** Look for `MetadataTriggerHandler.cls` in the project, a TAF alias in `sfdx-project.json` `packageAliases`, or run `sf package installed list --target-org <org>`. If TAF is absent, stop and give the install steps from https://github.com/mitchspano/trigger-actions-framework. Take the package version Id from its README. Never write a version Id from memory.
 3. **API version.** Read `sourceApiVersion` from `sfdx-project.json`. Use it in every `-meta.xml` below.
 4. **Names.** Set `<Name>` to the object API name with any `__c` suffix removed and `__` replaced by `_` (`Invoice__c` gives `Invoice`), because Apex class names and metadata DeveloperNames can't contain `__`. The action class is `TA_<Name>_<Purpose>`. DeveloperNames and labels must be 40 characters or fewer. Shorten the purpose if needed.
@@ -81,7 +81,7 @@ public with sharing class TA_<Name>_<Purpose> implements TriggerAction.BeforeIns
 }
 ```
 
-In update contexts, build `Map<Id, <Object>> oldById = new Map<Id, <Object>>((List<<Object>>) triggerOld);` and act only on records whose relevant field changed. Queries go through the object's selector ([scaffold-selector](../scaffold-selector/SKILL.md)). Apply [principle-bulkify](../principle-bulkify/SKILL.md) and [principle-log-with-nebula](../principle-log-with-nebula/SKILL.md). Don't call `Logger.saveLog()` from inside an action unless the project's convention says to.
+In update contexts, build `Map<Id, <Object>> oldById = new Map<Id, <Object>>((List<<Object>>) triggerOld);` and act only on records whose relevant field changed. Queries go through the object's selector ([scaffold-selector](../scaffold-selector/SKILL.md)). Apply [principle-bulkify](../principle-bulkify/SKILL.md) and [principle-log-with-nebula](../principle-log-with-nebula/SKILL.md). Don't call `Logger.saveLog()` from inside an action. The trigger transaction saves once, as that principle describes.
 
 **`customMetadata/Trigger_Action.TA_<Name>_<Purpose>.md-meta.xml`.** Add one context `<values>` block per context, each pointing at the sObject Trigger Setting DeveloperName:
 
