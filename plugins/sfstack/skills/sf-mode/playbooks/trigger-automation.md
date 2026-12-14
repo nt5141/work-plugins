@@ -2,7 +2,7 @@
 
 New behavior that runs when records of an object are created, updated, deleted, or undeleted.
 
-1. **Check the object's current automation.** `Grep` for `trigger \w+ on <Object>` under `force-app`. Also list record-triggered Flows on the object (`Grep` for `<object><Object></object>` in `*.flow-meta.xml`). If a trigger exists that does not only call `MetadataTriggerHandler`, stop and run [Refactor to framework](refactor-to-framework.md) first.
+1. **Check the object's current automation.** `Grep` case-insensitively (`-i`) for `trigger\s+\w+\s+on\s+<Object>\b` under the package directories. Also list record-triggered Flows on the object (`Grep` for `<object><Object></object>` in `*.flow-meta.xml`). If a trigger exists that does not only call `MetadataTriggerHandler`, stop and run [Refactor to framework](refactor-to-framework.md) first.
 2. **Decide Apex or Flow.** A same-record field update with simple logic can be a before-save Flow, registered as a TAF Flow action if the object is TAF-managed. Anything with queries, callouts, or complex logic is an Apex action. State the choice and why.
 3. **Name the action and its contexts.** `TA_<Object>_<Purpose>`, with only the contexts it needs. Pick an order number that leaves gaps (10, 20, 30) and fits after the actions it depends on.
 4. **Scaffold** with [scaffold-trigger-action](../../scaffold-trigger-action/SKILL.md). If the action queries, add or extend the selector with [scaffold-selector](../../scaffold-selector/SKILL.md).

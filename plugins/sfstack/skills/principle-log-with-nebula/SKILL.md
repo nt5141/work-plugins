@@ -9,7 +9,8 @@ Production diagnostics go through Nebula Logger, not `System.debug`. Log entries
 
 **Check**
 - No `System.debug` on production paths. Use `Logger.error`, `Logger.warn`, `Logger.info`, or `Logger.debug`, with `.setRecordId(...)` where a record is involved.
-- Each entry point (trigger action, `@AuraEnabled` method, batch `execute`, queueable `execute`, invocable) calls `Logger.saveLog()` once, in a `finally` block where an exception can escape.
+- Each entry point (`@AuraEnabled` method, REST resource, batch `execute`, queueable `execute`, invocable) calls `Logger.saveLog()` once, in a `finally` block where an exception can escape.
+- Triggers save once per transaction, not once per action. Individual TAF action classes never call `saveLog()`. Follow the project's existing save point, such as a TAF DML Finalizer or a last-ordered action that calls `Logger.saveLog()`. If the project has none, propose one and ask.
 - Caught exceptions are logged with the exception object and then rethrown or turned into a meaningful result. There are no empty catch blocks.
 - No log entry contains passwords, tokens, or unnecessary personal data.
 - No logging inside tight loops, because platform event volume counts against limits.

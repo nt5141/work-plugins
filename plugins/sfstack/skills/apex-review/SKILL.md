@@ -43,7 +43,8 @@ Review the Apex the user points at (file, folder, or diff). If none is given, re
 
 **Logging and errors** ([principle-log-with-nebula](../principle-log-with-nebula/SKILL.md))
 - `System.debug` on production paths
-- An entry point with no `Logger.saveLog()`, more than one, or one outside `finally` where an exception can escape
+- An entry point (`@AuraEnabled`, REST, batch, queueable, invocable) with no `Logger.saveLog()`, more than one, or one outside `finally` where an exception can escape
+- A TAF action class that calls `Logger.saveLog()`, or a TAF object with logging but no single per-transaction save point
 - Empty catch blocks, or exceptions swallowed without logging or rethrowing
 - Secrets or personal data in log messages
 

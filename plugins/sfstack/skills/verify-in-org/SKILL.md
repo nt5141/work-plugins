@@ -13,7 +13,7 @@ Run these and record what they show:
 
 1. **Scope.** The changed paths: `git diff --name-only <base>...HEAD` plus uncommitted changes, limited to the package directories in `sfdx-project.json`. List the Apex test classes for the changed classes (`<Class>Test`, `TA_<...>Test`, or classes that reference them).
 2. **Target org.** `sf config get target-org --json`. If none is set, org checks are `not run: no target org`. Continue with the local checks.
-3. **Org kind.** `sf org list --json`. The org is a scratch org only if its username appears under `result.scratchOrgs`. Treat every other org as shared.
+3. **Org kind.** `sf org display --target-org <org> --json` gives the org's `username`, since `target-org` may be an alias. The org is a scratch org only if that username appears under `result.scratchOrgs` in `sf org list --json`. Otherwise run `sf data query --query "SELECT IsSandbox FROM Organization" --target-org <org>`. `true` means a sandbox, and `false` means production (Developer Edition included).
 4. **Jest.** `package.json` has a `test:unit` script and LWC files changed.
 5. **Code Analyzer.** In `sf plugins --json`, find the entry named `@salesforce/plugin-code-analyzer`. It is installed only if that entry's `type` is not `jit`. A `jit` entry means it isn't installed, and running `sf code-analyzer` would install it automatically. In that case, don't run it. The check is `not run: code-analyzer not installed (sf plugins install code-analyzer)`. Install it only if the user agrees.
 
@@ -21,13 +21,15 @@ Run these and record what they show:
 
 Run in this order. Stop only when a failure makes the later checks meaningless, such as a compile error before tests.
 
-**Shared org (sandbox, Developer Edition, production).** Use a validate-only deploy. It compiles the changes and runs the tests without saving anything:
+**Sandbox.** Use a validate-only deploy. It compiles the changes and runs the tests without saving anything:
 
 ```bash
 sf project deploy validate --source-dir <changed paths...> --test-level RunSpecifiedTests --tests <TestClass1> --tests <TestClass2> --target-org <org> --wait 30 --json
 ```
 
-Never run `sf project deploy start` against a shared org without the user's approval ([sf-mode](../sf-mode/SKILL.md) Autonomy).
+**Production (Developer Edition included).** Ask the user first, even for a validate-only deploy. It runs tests in that org and holds its deploy queue. If the user declines, the org rows are `not run: production org, user declined`.
+
+Never run `sf project deploy start` against a sandbox or production org without the user's approval ([sf-mode](../sf-mode/SKILL.md) Autonomy).
 
 **Scratch org.** Deploy, then run the tests with coverage:
 

@@ -26,11 +26,14 @@ The detailed standards live in two reference docs. Skills link to the section th
 
 ## Autonomy
 
-Proceed without asking on reversible work: local edits, commits on a feature branch, scratch org deploys, validate-only deploys (`sf project deploy validate`), read-only queries.
+Know the org kind before any command against an org. It is a scratch org if its username is under `result.scratchOrgs` in `sf org list --json`. Otherwise run `sf data query --query "SELECT IsSandbox FROM Organization" --target-org <org>`. `true` means a sandbox, and `false` means production. Treat Developer Edition orgs as production.
+
+Proceed without asking on: local edits, commits on a feature branch, read-only queries, anything in a scratch org, and validate-only deploys (`sf project deploy validate`) to a sandbox.
 
 Always pause before:
 - deploying (not validating) to any org that is not a scratch org,
-- deleting or bulk-changing org data,
+- any command against a production org, validate-only deploys included,
+- writing data or running anonymous Apex (`sf apex run`) outside a scratch org, since it commits DML and fires automation,
 - changing org settings, users, or permissions,
 - installing a package into an org,
 - pushing a branch or opening a PR.
