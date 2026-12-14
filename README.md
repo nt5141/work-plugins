@@ -6,7 +6,7 @@ A private Claude Code plugin marketplace for work.
 
 | Plugin | Description |
 | --- | --- |
-| [sfstack](plugins/sfstack) | Salesforce delivery toolkit (Apex, LWC, Flow, integrations) |
+| [sfstack](plugins/sfstack) | Salesforce development stack: `/sfstack:sf-mode` playbooks, principles, review, scaffolding and in-org verification on TAF, Nebula Logger, SOQL Lib and Apex Mockery |
 
 ## Install
 
