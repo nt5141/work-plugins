@@ -1,0 +1,11 @@
+{
+  "name": "sfstack",
+  "version": "0.1.0",
+  "description": "A plugin that provides a set of tools for working with Salesforce stacks, including data management, automation, and integration capabilities.",
+  "author": {
+    "name": "nt4151"
+  },
+  "license": "MIT",
+  "keywords": [    
+  ]
+}

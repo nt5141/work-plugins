@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "work-plugins",
+  "owner": {
+    "name": "nt4151"
+  },
+  "plugins": [
+    {
+      "name": "sfstack",
+      "source": "./plugins/sfstack",
+      "description": "A plugin that provides a set of tools for working with Salesforce stacks, including data management, automation, and integration capabilities."
+    }
+  ]
+}
