@@ -9,7 +9,7 @@ Code runs with the running user's access unless a written reason says otherwise.
 
 **Check**
 - Every class declares sharing. Use `with sharing` by default and `inherited sharing` for services and utilities. Use `without sharing` only with a comment that states why.
-- Queries use `WITH USER_MODE`. DML uses `AccessLevel.USER_MODE` (`Database.insert(records, AccessLevel.USER_MODE)`). `WITH SECURITY_ENFORCED` is the older form. Replace it when touching the code.
+- Inline queries use `WITH USER_MODE`. SOQL Lib selector queries reached from a user-facing entry point call `.userMode()`. DML uses `AccessLevel.USER_MODE` (`Database.insert(records, AccessLevel.USER_MODE)`). `WITH SECURITY_ENFORCED` is the older form. Replace it when touching the code.
 - `@AuraEnabled` and `@InvocableMethod` methods validate inputs, never trust client-supplied Ids or filters, and throw `AuraHandledException` with a user-safe message.
 - Dynamic SOQL uses bind variables. Where names must be dynamic, use an allowlist and `String.escapeSingleQuotes`.
 - No credentials, tokens, or endpoints in code. Use Named Credentials or External Credentials.
