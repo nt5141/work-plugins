@@ -1,0 +1,81 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { parseFrontmatter, slugify, checkPlugin } from './validate-plugin.mjs';
+
+function makePlugin(files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-'));
+  for (const [rel, content] of Object.entries(files)) {
+    const full = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, content);
+  }
+  return dir;
+}
+
+const skill = (name, body = '') => `---\nname: ${name}\ndescription: Does a thing. Use when testing.\n---\n\n${body}\n`;
+const resource = '# R\n\n## 2. Bar\n\ntext\n';
+
+test('slugify matches GitHub', () => {
+  assert.equal(slugify('4. Security principles'), '4-security-principles');
+  assert.equal(slugify('When to use / not use'), 'when-to-use--not-use');
+});
+
+test('parses CRLF frontmatter', () => {
+  const { data } = parseFrontmatter('---\r\nname: a\r\ndescription: b\r\n---\r\nbody');
+  assert.equal(data.name, 'a');
+  assert.equal(data.description, 'b');
+});
+
+test('accepts a valid plugin', () => {
+  const dir = makePlugin({
+    'resources/r.md': resource,
+    'skills/foo/SKILL.md': skill('foo', 'See [bar](../../resources/r.md#2-bar).'),
+  });
+  assert.deepEqual(checkPlugin(dir), []);
+});
+
+test('reports name mismatch', () => {
+  const dir = makePlugin({ 'skills/foo/SKILL.md': skill('bar') });
+  const errors = checkPlugin(dir);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /skills\/foo\/SKILL\.md/);
+  assert.match(errors[0], /name/);
+});
+
+test('reports broken anchor', () => {
+  const dir = makePlugin({
+    'resources/r.md': resource,
+    'skills/foo/SKILL.md': skill('foo', 'See [x](../../resources/r.md#9-missing).'),
+  });
+  const errors = checkPlugin(dir);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /9-missing/);
+});
+
+test('ignores links in code fences', () => {
+  const dir = makePlugin({
+    'skills/foo/SKILL.md': skill('foo', '```\n[x](nowhere.md)\n```'),
+  });
+  assert.deepEqual(checkPlugin(dir), []);
+});
+
+test('reports index drift', () => {
+  const dir = makePlugin({
+    'skills/sf-mode/SKILL.md': skill('sf-mode', '- [A](playbooks/a.md)'),
+    'skills/sf-mode/playbooks/a.md': '# A\n',
+    'skills/sf-mode/playbooks/b.md': '# B\n',
+  });
+  const errors = checkPlugin(dir);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /b\.md/);
+});
+
+test('reports package id', () => {
+  const dir = makePlugin({ 'skills/foo/SKILL.md': skill('foo', 'install 04tABCDEFGHIJKL') });
+  const errors = checkPlugin(dir);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /04t/);
+});
