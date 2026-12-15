@@ -11,8 +11,9 @@ Review the Apex the user points at (file, folder, or diff). If none is given, re
 
 1. Identify the files in scope (`force-app/**/classes`, `triggers`, `customMetadata`) and their paired test classes.
 2. Check which frameworks the project uses: TAF (`MetadataTriggerHandler`), SOQL Lib (`SOQL.cls` or `extends SOQL`), Nebula Logger (`Logger.` calls or the package in `sfdx-project.json`). Apply a framework's checks only when the project uses it, and note a missing framework as a Suggestion.
-3. Check each category below, noting file and line for every finding.
-4. Report findings grouped by severity, then a short summary.
+3. Run [pmd-apex](../pmd-apex/SKILL.md) on the files in scope, if it can run. Fold its findings into your report at the severity it gives, and mark them `(PMD)`. Don't hand-check what PMD already covered. Spend the review on what PMD can't see: design, layering, recursion, mixed DML, test quality beyond assertions existing, and framework wiring such as missing Trigger Action records. If PMD can't run, say why and check every category by hand.
+4. Check each category below, noting file and line for every finding.
+5. Report findings grouped by severity, then a short summary. Ignore formatting. That's [prettier-apex](../prettier-apex/SKILL.md)'s job.
 
 ## Checklist
 

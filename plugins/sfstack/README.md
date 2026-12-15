@@ -22,7 +22,11 @@ The skills check that each framework is installed in your project and stop with 
 /plugin install sfstack@work-plugins
 ```
 
-Requires the Salesforce CLI (`sf`). Code Analyzer (`sf plugins install code-analyzer`) and LWC Jest (`@salesforce/sfdx-lwc-jest`) are used when present.
+Requires the Salesforce CLI (`sf`). The following are used when present, and their checks report `not run` otherwise:
+
+- Code Analyzer (`sf plugins install code-analyzer`) with Java 11+, for PMD.
+- Node with `prettier` and `prettier-plugin-apex`, for formatting.
+- LWC Jest (`@salesforce/sfdx-lwc-jest`).
 
 ## Quick start
 
@@ -56,7 +60,9 @@ Start any non-trivial Salesforce task with `/sfstack:sf-mode`:
 | `/sfstack:sf-mode` | Starting any non-trivial Salesforce task. Runs only when you type it. |
 | `/sfstack:scaffold-trigger-action` | Adding automation to an object through TAF |
 | `/sfstack:scaffold-selector` | Adding or extending a SOQL Lib selector |
-| `/sfstack:verify-in-org` | Proving a change: validate or deploy, Apex tests, Jest, Code Analyzer |
+| `/sfstack:verify-in-org` | Proving a change: formatting, PMD, validate or deploy, Apex tests, Jest |
+| `/sfstack:pmd-apex` | Running the sfstack PMD ruleset, which ties every violation to a principle, or installing it in a project |
+| `/sfstack:prettier-apex` | Formatting Apex, checking formatting in CI, or setting up Prettier in a project |
 | `/sfstack:apex-review` | Reviewing Apex, triggers, and tests |
 | `/sfstack:lwc-review` | Reviewing Lightning web components |
 | `/sfstack:flow-review` | Reviewing Flow metadata |
@@ -74,6 +80,8 @@ Start any non-trivial Salesforce task with `/sfstack:sf-mode`:
 | `principle-test-behavior` | Assert observable behavior, with bulk, negative, and permission cases. |
 | `principle-no-hard-coded-ids` | Read Ids and settings from metadata, not literals. |
 
+Every principle has rules in the [sfstack PMD ruleset](resources/pmd/sfstack-apex-ruleset.xml): 27 rules in all, including two custom XPath rules for inject-to-mock and selector-only SOQL. Each violation's message names its principle. `npm run validate` checks that every rule names a principle that exists.
+
 ## Agent
 
 `sfstack:sf-agent` is the delegate `sf-mode` spawns for independent pieces of work. It reads `sf-mode` before doing anything.
@@ -89,6 +97,11 @@ The detailed standards live in [`resources/`](resources). Skills link to the sec
 - [Salesforce Development Best Practices](resources/Salesforce-Development-Best-Practices.md)
 - [Salesforce Open-Source Frameworks Reference](resources/Salesforce-OpenSource-Frameworks-Reference.md)
 
+Config templates that `pmd-apex` and `prettier-apex` install into a project:
+
+- [`resources/pmd/`](resources/pmd): `sfstack-apex-ruleset.xml` and `code-analyzer.yml`
+- [`resources/prettier/`](resources/prettier): `.prettierrc` and `.prettierignore`, matching `sf project generate`
+
 Re-check the frameworks reference at every release, or at least every six months. Package version Ids are deliberately absent, so read them from each project's README at install time.
 
 ## Structure
@@ -97,12 +110,15 @@ Re-check the frameworks reference at every release, or at least every six months
 .claude-plugin/plugin.json
 agents/sf-agent.md
 resources/                       reference docs (source of truth)
+  pmd/                           PMD ruleset + Code Analyzer config
+  prettier/                      Prettier config templates
 skills/
   sf-mode/SKILL.md               entry point
   sf-mode/playbooks/*.md
   principle-*/SKILL.md           one rule each
   apex-review/  lwc-review/  flow-review/
   scaffold-trigger-action/  scaffold-selector/
+  pmd-apex/  prettier-apex/
   verify-in-org/
 ```
 
@@ -112,6 +128,6 @@ From the repository root:
 
 ```
 npm test            # validator unit tests
-npm run validate    # check skill frontmatter, links, anchors, and the sf-mode index
+npm run validate    # check skill frontmatter, links, anchors, the sf-mode index, and PMD rule principle tags
 claude plugin validate plugins/sfstack
 ```

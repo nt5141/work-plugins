@@ -77,6 +77,7 @@ SOQL.mock(SOQL_<Name>.MOCK_ID).thenReturn(new List<<Object>>{ new <Object>(Name 
 
 ## 4. Check before handing back
 
+- Format the new and changed files with [prettier-apex](../prettier-apex/SKILL.md). The template above shows structure, not the project's style.
 - The new selector compiles with its callers. Run [verify-in-org](../verify-in-org/SKILL.md).
 - No inline SOQL for this object remains in the classes you touched ([principle-selector-only-soql](../principle-selector-only-soql/SKILL.md)).
 

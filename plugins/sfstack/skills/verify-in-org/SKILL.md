@@ -1,6 +1,6 @@
 ---
 name: verify-in-org
-description: Prove Salesforce changes work. Validates or deploys the changed metadata, runs the Apex tests, LWC Jest tests and Code Analyzer, and reports each check as pass, fail, or not run with verbatim output. Use before declaring Salesforce work done or opening a PR.
+description: Prove Salesforce changes work. Checks Apex formatting (Prettier) and the sfstack PMD rules, validates or deploys the changed metadata, runs the Apex and LWC Jest tests, and reports each check as pass, fail, or not run with verbatim output. Use before declaring Salesforce work done or opening a PR.
 ---
 
 # Verify in org
@@ -15,11 +15,16 @@ Run these and record what they show:
 2. **Target org.** `sf config get target-org --json`. If none is set, org checks are `not run: no target org`. Continue with the local checks.
 3. **Org kind.** `sf org display --target-org <org> --json` gives the org's `username`, since `target-org` may be an alias. The org is a scratch org only if that username appears under `result.scratchOrgs` in `sf org list --json`. Otherwise run `sf data query --query "SELECT IsSandbox FROM Organization" --target-org <org>`. `true` means a sandbox, and `false` means production (Developer Edition included).
 4. **Jest.** `package.json` has a `test:unit` script and LWC files changed.
-5. **Code Analyzer.** In `sf plugins --json`, find the entry named `@salesforce/plugin-code-analyzer`. It is installed only if that entry's `type` is not `jit`. A `jit` entry means it isn't installed, and running `sf code-analyzer` would install it automatically. In that case, don't run it. The check is `not run: code-analyzer not installed (sf plugins install code-analyzer)`. Install it only if the user agrees.
+5. **Static checks.** Run the Detect steps of [prettier-apex](../prettier-apex/SKILL.md) and [pmd-apex](../pmd-apex/SKILL.md). Each reports `not run: <reason>` when its tool, config, or Java is missing. Don't install anything without asking.
 
 ## 2. Run
 
 Run in this order. Stop only when a failure makes the later checks meaningless, such as a compile error before tests.
+
+**Static checks first.** They're local and fast, and they catch problems before an org round trip:
+
+- **Formatting:** the Check step of [prettier-apex](../prettier-apex/SKILL.md) on the changed `.cls` and `.trigger` files.
+- **PMD:** the Run step of [pmd-apex](../pmd-apex/SKILL.md) with the `pmd:sfstack-apex` selector on the changed files. It's a `fail` when there's any Critical finding. Warnings and Suggestions are listed, but they don't fail the check.
 
 **Sandbox.** Use a validate-only deploy. It compiles the changes and runs the tests without saving anything:
 
@@ -44,12 +49,6 @@ sf apex run test --class-names <TestClass1> --class-names <TestClass2> --code-co
 npm run test:unit -- <changed lwc folders...>
 ```
 
-**Code Analyzer**, when installed:
-
-```bash
-sf code-analyzer run --target <changed paths...> --view table
-```
-
 If a package the change depends on (TAF, Nebula Logger, SOQL Lib) is not installed in the target org, the deploy fails on missing types. Report that as `fail: dependency <name> not in org`, and don't try to install it.
 
 ## 3. Report
@@ -58,14 +57,17 @@ End with this block, with output pasted verbatim. Trim long output to the failur
 
 ```
 ## Verification: <scope>
-Org: <alias> (<scratch|shared>), or none
+Org: <alias> (<scratch|sandbox|production>), or none
 
 | Check | Status | Command |
 |---|---|---|
+| Formatting | pass / fail: <n> files not formatted / not run: <reason> | <command> |
+| PMD (sfstack ruleset) | pass (<c> Critical, <w> Warning, <s> Suggestion) / fail / not run: <reason> | <command> |
 | Deploy or validate | pass / fail / not run: <reason> | <command> |
 | Apex tests | pass (<n>/<n>, coverage <x>%) / fail / not run: <reason> | <command> |
 | LWC Jest | ... | ... |
-| Code Analyzer | pass (0 violations at severity 1-2) / fail / not run: <reason> | ... |
+
+Environment notes: <engine errors from Code Analyzer, such as the Flow engine needing Python, or none>
 
 ### Output
 <verbatim failures, per-class coverage, and summary lines>
