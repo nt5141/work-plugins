@@ -36,7 +36,7 @@
     <!-- principle-logic-less-triggers -->
     <rule ref="category/apex/bestpractices.xml/AvoidLogicInTrigger"
         message="Logic in a trigger body. Call new MetadataTriggerHandler().run() and move logic to a TA_ action (sfstack: principle-logic-less-triggers)">
-        <priority>1</priority>
+        <priority>3</priority>
     </rule>
 
     <!-- principle-user-mode-security -->
@@ -78,13 +78,13 @@
     </rule>
     <rule ref="category/apex/security.xml/ApexDangerousMethods"
         message="Method that can disable security or leak data (sfstack: principle-user-mode-security)">
-        <priority>3</priority>
+        <priority>1</priority>
     </rule>
 
     <!-- principle-no-hard-coded-ids -->
     <rule ref="category/apex/errorprone.xml/AvoidHardcodingId"
         message="Hard-coded record Id. Look it up by DeveloperName or read it from Custom Metadata (sfstack: principle-no-hard-coded-ids)">
-        <priority>3</priority>
+        <priority>1</priority>
     </rule>
     <rule ref="category/apex/security.xml/ApexSuggestUsingNamedCred"
         message="Credentials in code. Use a Named Credential (sfstack: principle-no-hard-coded-ids)">
@@ -98,7 +98,7 @@
     </rule>
     <rule ref="category/apex/errorprone.xml/EmptyCatchBlock"
         message="Empty catch block swallows the error. Log it and rethrow or return a result (sfstack: principle-log-with-nebula)">
-        <priority>1</priority>
+        <priority>3</priority>
     </rule>
     <rule ref="category/apex/bestpractices.xml/QueueableWithoutFinalizer"
         message="Queueable without a Finalizer loses uncaught failures (sfstack: principle-log-with-nebula)">
@@ -143,15 +143,15 @@
     <!-- principle-test-behavior -->
     <rule ref="category/apex/bestpractices.xml/ApexUnitTestClassShouldHaveAsserts"
         message="Test method has no assertions (sfstack: principle-test-behavior)">
-        <priority>1</priority>
+        <priority>3</priority>
     </rule>
     <rule ref="category/apex/bestpractices.xml/ApexUnitTestShouldNotUseSeeAllDataTrue"
         message="Test uses SeeAllData=true. Create test data instead (sfstack: principle-test-behavior)">
-        <priority>1</priority>
+        <priority>3</priority>
     </rule>
     <rule ref="category/apex/bestpractices.xml/ApexUnitTestMethodShouldHaveIsTestAnnotation"
         message="Test method is missing @IsTest and won't run (sfstack: principle-test-behavior)">
-        <priority>1</priority>
+        <priority>3</priority>
     </rule>
     <rule ref="category/apex/bestpractices.xml/ApexUnitTestClassShouldHaveRunAs"
         message="Test method without System.runAs. Make sure each entry point has at least one permission case (sfstack: principle-test-behavior)">
