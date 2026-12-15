@@ -9,23 +9,26 @@ Formatting is not a review topic. Prettier decides it, so diffs show only real c
 
 ## 1. Detect
 
-1. **Config.** A Prettier config at the project root: `.prettierrc`, `.prettierrc.json`, `.prettierrc.js`, `prettier.config.js`, or a `prettier` key in `package.json`.
-2. **Plugin.** `prettier` and `prettier-plugin-apex` in `package.json` `devDependencies`, installed in `node_modules`. If `package.json` lists them but `node_modules` is missing, run `npm install` first.
+1. **Plugin.** Check `package.json` `devDependencies` for `prettier` and `prettier-plugin-apex`, and whether they're installed in `node_modules`. If `package.json` lists them but `node_modules` is missing, run `npm install` first.
+2. **Config.** With Prettier installed, ask Prettier itself: `npx prettier --find-config-path <one Apex file>`. It prints the config it would use (any of `.prettierrc`, `.prettierrc.json`, `.yaml`, `.yml`, `.toml`, `.json5`, `.js`, `.cjs`, `.mjs`, `prettier.config.*`, or a `prettier` key in `package.json`), or exits 1 when there's none. Without Prettier installed, look for any of those names at the project root.
 3. **Scripts.** The template's `prettier` (write) and `prettier:verify` (check) scripts in `package.json`.
 
 If all three are present, skip to Format. The project's config wins. Never change its style options, such as `tabWidth` or `printWidth`, unless the user asks.
 
 ## 2. Set up (only what's missing)
 
-Ask before changing the project's dependencies or adding files.
+Ask before changing the project's dependencies or adding files. If the user declines, the check is `not run: prettier not set up (user declined)`.
 
-1. Install the dev dependencies:
+1. Install only the packages that are missing. Never reinstall one the project already lists, because that can move a pinned version and reformat the whole repo:
 
    ```bash
-   npm install --save-dev prettier prettier-plugin-apex @prettier/plugin-xml
+   npm install --save-dev <missing ones of: prettier prettier-plugin-apex @prettier/plugin-xml>
    ```
 
-2. If there's no Prettier config, copy the template files: [.prettierrc](../../resources/prettier/.prettierrc) and [.prettierignore](../../resources/prettier/.prettierignore). They match the `sf project generate` output, which loads `prettier-plugin-apex` and `@prettier/plugin-xml` and routes LWC templates to the `lwc` parser. If a config exists but doesn't load `prettier-plugin-apex`, add it to that config's `plugins` list.
+2. Config, using what step 2 of Detect found:
+   - **No config:** copy [.prettierrc](../../resources/prettier/.prettierrc). It matches the `sf project generate` output, which loads `prettier-plugin-apex` and `@prettier/plugin-xml` and routes LWC templates to the `lwc` parser.
+   - **A config that doesn't load `prettier-plugin-apex`:** add the plugin to that config's `plugins` list. Never add a second config file next to it.
+   - **`.prettierignore`:** copy [.prettierignore](../../resources/prettier/.prettierignore) only if the project has none.
 3. If the scripts are missing, add the template's versions to `package.json`:
 
    ```json
@@ -49,7 +52,7 @@ Run it after generating code ([scaffold-trigger-action](../scaffold-trigger-acti
 npx prettier --check <changed .cls and .trigger paths...>
 ```
 
-Exit code 0 means pass. Exit code 1 lists the files that need formatting: that's `fail: <n> files not formatted`. Exit code 2 means Prettier itself failed, for example on a syntax error that `prettier-plugin-apex` can't parse. Report that as `fail: parse error in <file>`, because the file also won't compile.
+Exit code 0 means pass. Exit code 1 lists the files that need formatting: that's `fail: <n> files not formatted`. Exit code 2 means Prettier itself failed. That can be an Apex syntax error, a missing plugin, a broken config, no parser for the file type, or no files matched. Report `fail: prettier error` with Prettier's message verbatim. Call it a syntax error only when the message says so.
 
 ## 5. CI
 
