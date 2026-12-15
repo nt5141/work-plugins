@@ -4,11 +4,14 @@
   "owner": {
     "name": "nt4151"
   },
+  "metadata": {
+    "description": "Private Claude Code plugins for work."
+  },
   "plugins": [
     {
       "name": "sfstack",
       "source": "./plugins/sfstack",
-      "description": "A plugin that provides a set of tools for working with Salesforce stacks, including data management, automation, and integration capabilities."
+      "description": "Salesforce development stack for Claude Code: sf-mode playbooks, principles, review, scaffolding and in-org verification built on Trigger Actions Framework, Nebula Logger, SOQL Lib and Apex Mockery."
     }
   ]
 }

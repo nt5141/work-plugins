@@ -1,11 +1,20 @@
 {
   "name": "sfstack",
-  "version": "0.1.0",
-  "description": "A plugin that provides a set of tools for working with Salesforce stacks, including data management, automation, and integration capabilities.",
+  "version": "0.2.0",
+  "description": "Salesforce development stack for Claude Code: sf-mode playbooks, principles, review, scaffolding and in-org verification built on Trigger Actions Framework, Nebula Logger, SOQL Lib and Apex Mockery.",
   "author": {
     "name": "nt4151"
   },
   "license": "MIT",
-  "keywords": [    
+  "keywords": [
+    "salesforce",
+    "apex",
+    "lwc",
+    "flow",
+    "sfdx",
+    "trigger-actions-framework",
+    "nebula-logger",
+    "soql-lib",
+    "apex-mockery"
   ]
 }
