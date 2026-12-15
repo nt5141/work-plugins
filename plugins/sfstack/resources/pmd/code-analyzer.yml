@@ -1,0 +1,10 @@
+# Salesforce Code Analyzer configuration installed by the sfstack pmd-apex skill.
+# Put this file at the project root, next to sfdx-project.json.
+# Paths are relative to this file.
+#
+# Run the sfstack rules only:
+#   sf code-analyzer run -c code-analyzer.yml -r "pmd:sfstack-apex" -t force-app
+engines:
+  pmd:
+    custom_rulesets:
+      - config/pmd/sfstack-apex-ruleset.xml

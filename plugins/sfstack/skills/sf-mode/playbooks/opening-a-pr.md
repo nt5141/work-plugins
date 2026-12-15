@@ -2,8 +2,8 @@
 
 The last step of every code playbook.
 
-1. **Clean the history.** Make small, ordered commits with Conventional Commits titles (`feat(account): ...`, `fix(opportunity): ...`). A failing test lands before its fix.
-2. **Check the diff.** It contains no stray `System.debug`, no commented-out code, no hard-coded Ids, and no unrelated formatting changes. Every new class has its `-meta.xml`, and every new custom metadata record is included.
+1. **Format, then commit.** Format the changed Apex with [prettier-apex](../../prettier-apex/SKILL.md) before each commit, so formatting never lands as a separate noisy change. Make small, ordered commits with Conventional Commits titles (`feat(account): ...`, `fix(opportunity): ...`). A failing test lands before its fix.
+2. **Check the diff.** It has no Critical [pmd-apex](../../pmd-apex/SKILL.md) findings, no stray `System.debug`, no hard-coded Ids (in Apex, LWC, or Flow XML, which PMD doesn't scan), no commented-out code, and no formatting changes to files you didn't otherwise touch. Every new class has its `-meta.xml`, and every new custom metadata record is included.
 3. **Write the PR body** with these sections:
    - **Why:** the goal in one or two sentences.
    - **What changed:** the classes, components, Flows, and metadata, grouped by layer.

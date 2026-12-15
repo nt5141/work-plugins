@@ -1,6 +1,6 @@
 {
   "name": "sfstack",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Salesforce development stack for Claude Code: sf-mode playbooks, principles, review, scaffolding and in-org verification built on Trigger Actions Framework, Nebula Logger, SOQL Lib and Apex Mockery.",
   "author": {
     "name": "nt4151"
@@ -15,6 +15,9 @@
     "trigger-actions-framework",
     "nebula-logger",
     "soql-lib",
-    "apex-mockery"
+    "apex-mockery",
+    "pmd",
+    "prettier",
+    "code-analyzer"
   ]
 }
