@@ -11,8 +11,15 @@ Review the Apex the user points at (file, folder, or diff). If none is given, re
 
 1. Identify the files in scope (`force-app/**/classes`, `triggers`, `customMetadata`) and their paired test classes.
 2. Check which frameworks the project uses: TAF (`MetadataTriggerHandler`), SOQL Lib (`SOQL.cls` or `extends SOQL`), Nebula Logger (`Logger.` calls or the package in `sfdx-project.json`). Apply a framework's checks only when the project uses it, and note a missing framework as a Suggestion.
-3. Check each category below, noting file and line for every finding.
-4. Report findings grouped by severity, then a short summary.
+3. Run [pmd-apex](../pmd-apex/SKILL.md) on the files in scope, if it can run. Fold its findings into your report at the severity it gives, and mark them `(PMD)`. If PMD can't run, say why and check every line below by hand.
+4. Check each category below, noting file and line for every finding. When PMD ran, these lines are covered and need no second look: SOQL or DML written directly inside a loop in the same method, `Trigger.new[0]`, a missing sharing declaration, dynamic SOQL from input, hard-coded Ids in Apex, `System.debug`, empty catch blocks, test methods with no assertions, and `SeeAllData=true`. PMD can't see the rest. Always check these by hand:
+   - a query or DML inside a helper called from a loop,
+   - a system-mode SOQL Lib selector reached from a user-facing entry point without `.userMode()`,
+   - Ids in Flow XML or LWC,
+   - recursion, mixed DML, and callouts after DML,
+   - layering and framework wiring, such as a TAF action with no Trigger Action record,
+   - whether test assertions check real behavior.
+5. Report findings grouped by severity, then a short summary. Ignore formatting. That's [prettier-apex](../prettier-apex/SKILL.md)'s job.
 
 ## Checklist
 

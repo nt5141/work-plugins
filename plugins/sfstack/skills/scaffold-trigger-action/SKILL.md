@@ -125,6 +125,7 @@ The context fields are `Before_Insert__c`, `After_Insert__c`, `Before_Update__c`
 
 - `Grep` confirms exactly one trigger on the object.
 - Every class has its `-meta.xml`. The Trigger Action record's `Apex_Class_Name__c` matches the class name exactly.
-- Run [verify-in-org](../verify-in-org/SKILL.md) for the new files and their test class.
+- Format the new `.cls` and `.trigger` files with [prettier-apex](../prettier-apex/SKILL.md). The templates above show structure, not the project's style.
+- Run [verify-in-org](../verify-in-org/SKILL.md) for the new files and their test class. It includes the [pmd-apex](../pmd-apex/SKILL.md) check.
 
 **Reference:** [Trigger Actions Framework](../../resources/Salesforce-OpenSource-Frameworks-Reference.md#2-trigger-actions-framework), [Plugin guidance](../../resources/Salesforce-OpenSource-Frameworks-Reference.md#7-plugin-guidance).

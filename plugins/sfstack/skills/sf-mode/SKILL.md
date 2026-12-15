@@ -57,7 +57,9 @@ Read the principle's skill in full before you apply it.
 
 - [scaffold-trigger-action](../scaffold-trigger-action/SKILL.md): new automation on an object through TAF.
 - [scaffold-selector](../scaffold-selector/SKILL.md): a new SOQL Lib selector for an object.
-- [verify-in-org](../verify-in-org/SKILL.md): deploy or validate, run tests, run Jest and Code Analyzer, and report evidence.
+- [verify-in-org](../verify-in-org/SKILL.md): check formatting and PMD, deploy or validate, run Apex tests and Jest, and report evidence.
+- [pmd-apex](../pmd-apex/SKILL.md): run the sfstack PMD ruleset, which ties every violation to a principle, or install it in a project.
+- [prettier-apex](../prettier-apex/SKILL.md): format Apex, check formatting, or set up Prettier in a project.
 - [apex-review](../apex-review/SKILL.md), [lwc-review](../lwc-review/SKILL.md), [flow-review](../flow-review/SKILL.md): review before a PR.
 
 ## Subagents
