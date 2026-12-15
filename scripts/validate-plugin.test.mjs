@@ -79,3 +79,28 @@ test('reports package id', () => {
   assert.equal(errors.length, 1);
   assert.match(errors[0], /04t/);
 });
+
+const ruleset = (message) =>
+  `<?xml version="1.0"?>\n<ruleset name="sfstack-apex">\n  <rule ref="category/apex/performance.xml/AvoidDebugStatements" message="${message}"/>\n</ruleset>\n`;
+
+test('reports ruleset rule without principle', () => {
+  const dir = makePlugin({ 'resources/pmd/r.xml': ruleset('x') });
+  const errors = checkPlugin(dir);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /sfstack:/);
+});
+
+test('reports unknown principle in ruleset', () => {
+  const dir = makePlugin({ 'resources/pmd/r.xml': ruleset('x (sfstack: principle-nope)') });
+  const errors = checkPlugin(dir);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /principle-nope/);
+});
+
+test('accepts tagged ruleset rule', () => {
+  const dir = makePlugin({
+    'skills/principle-bulkify/SKILL.md': skill('principle-bulkify'),
+    'resources/pmd/r.xml': ruleset('x (sfstack: principle-bulkify)'),
+  });
+  assert.deepEqual(checkPlugin(dir), []);
+});
