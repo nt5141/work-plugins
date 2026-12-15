@@ -130,6 +130,24 @@ function checkModeIndex(root, errors) {
   }
 }
 
+function checkRulesets(root, errors) {
+  const pmdDir = path.join(root, 'resources', 'pmd');
+  if (!fs.existsSync(pmdDir)) return;
+  for (const name of fs.readdirSync(pmdDir).filter((n) => n.endsWith('.xml'))) {
+    const file = path.join(pmdDir, name);
+    const text = fs.readFileSync(file, 'utf8');
+    for (const tag of text.match(/<rule\s[^>]*>/g) ?? []) {
+      const label = tag.match(/(?:ref|name)="([^"]+)"/)?.[1] ?? tag;
+      const principle = tag.match(/message="[^"]*\(sfstack: (principle-[a-z-]+)\)"/)?.[1];
+      if (!principle) {
+        errors.push(`${rel(root, file)}: rule ${label} message must end with (sfstack: principle-<name>)`);
+      } else if (!fs.existsSync(path.join(root, 'skills', principle, 'SKILL.md'))) {
+        errors.push(`${rel(root, file)}: rule ${label} names unknown ${principle}`);
+      }
+    }
+  }
+}
+
 export function checkPlugin(pluginDir) {
   const root = path.resolve(pluginDir);
   const errors = [];
@@ -141,6 +159,7 @@ export function checkPlugin(pluginDir) {
     if (file.endsWith('.md')) checkLinks(root, file, text, errors);
   }
   checkModeIndex(root, errors);
+  checkRulesets(root, errors);
   return errors;
 }
 
