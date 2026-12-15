@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  sfstack Apex ruleset for PMD 7.
+
+  Every rule enforces one sfstack principle. Its message ends with
+  "(sfstack: principle-<name>)", so each violation points at the skill that
+  explains the rule and the fix. scripts/validate-plugin.mjs checks the tags.
+
+  Priority: 1 = Critical, 3 = Warning, 4 = Suggestion.
+  In Salesforce Code Analyzer these become severity 2, 3, and 4.
+
+  Run with Code Analyzer:  sf code-analyzer run -c code-analyzer.yml -r "pmd:sfstack-apex" -t force-app
+  Run with the PMD CLI:     pmd check -R config/pmd/sfstack-apex-ruleset.xml -d force-app -f text
+-->
+<ruleset name="sfstack-apex"
+    xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.github.io/ruleset_2_0_0.xsd">
+
+    <description>sfstack Apex rules. Each rule cites the sfstack principle it enforces.</description>
+
+    <!-- principle-bulkify -->
+    <rule ref="category/apex/performance.xml/OperationWithLimitsInLoop"
+        message="SOQL, DML, or another limited operation inside a loop. Query once and use maps (sfstack: principle-bulkify)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/performance.xml/OperationWithHighCostInLoop"
+        message="Expensive operation inside a loop. Move it out of the loop (sfstack: principle-bulkify)">
+        <priority>3</priority>
+    </rule>
+    <rule ref="category/apex/errorprone.xml/AvoidDirectAccessTriggerMap"
+        message="Trigger.new[0] or similar assumes one record. Handle the whole list (sfstack: principle-bulkify)">
+        <priority>1</priority>
+    </rule>
+
+    <!-- principle-logic-less-triggers -->
+    <rule ref="category/apex/bestpractices.xml/AvoidLogicInTrigger"
+        message="Logic in a trigger body. Call new MetadataTriggerHandler().run() and move logic to a TA_ action (sfstack: principle-logic-less-triggers)">
+        <priority>1</priority>
+    </rule>
+
+    <!-- principle-user-mode-security -->
+    <rule ref="category/apex/security.xml/ApexCRUDViolation"
+        message="Object or field access not enforced. Use WITH USER_MODE, AccessLevel.USER_MODE, or .userMode() (sfstack: principle-user-mode-security)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/security.xml/ApexSharingViolations"
+        message="Class has no sharing declaration. Use with sharing or inherited sharing (sfstack: principle-user-mode-security)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/security.xml/ApexSOQLInjection"
+        message="Dynamic SOQL built from input. Use bind variables or an allowlist (sfstack: principle-user-mode-security)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/errorprone.xml/ApexCSRF"
+        message="DML in a constructor or init method can be triggered by CSRF (sfstack: principle-user-mode-security)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/security.xml/ApexInsecureEndpoint"
+        message="Callout to an insecure endpoint. Use HTTPS through a Named Credential (sfstack: principle-user-mode-security)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/security.xml/ApexOpenRedirect"
+        message="Redirect target comes from user input (sfstack: principle-user-mode-security)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/security.xml/ApexXSSFromEscapeFalse"
+        message="Output rendered with escape=false (sfstack: principle-user-mode-security)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/security.xml/ApexXSSFromURLParam"
+        message="URL parameter used without escaping (sfstack: principle-user-mode-security)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/security.xml/ApexBadCrypto"
+        message="Hard-coded crypto key or IV (sfstack: principle-user-mode-security)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/security.xml/ApexDangerousMethods"
+        message="Method that can disable security or leak data (sfstack: principle-user-mode-security)">
+        <priority>3</priority>
+    </rule>
+
+    <!-- principle-no-hard-coded-ids -->
+    <rule ref="category/apex/errorprone.xml/AvoidHardcodingId"
+        message="Hard-coded record Id. Look it up by DeveloperName or read it from Custom Metadata (sfstack: principle-no-hard-coded-ids)">
+        <priority>3</priority>
+    </rule>
+    <rule ref="category/apex/security.xml/ApexSuggestUsingNamedCred"
+        message="Credentials in code. Use a Named Credential (sfstack: principle-no-hard-coded-ids)">
+        <priority>1</priority>
+    </rule>
+
+    <!-- principle-log-with-nebula -->
+    <rule ref="category/apex/performance.xml/AvoidDebugStatements"
+        message="System.debug on a production path. Use Logger from Nebula Logger (sfstack: principle-log-with-nebula)">
+        <priority>3</priority>
+    </rule>
+    <rule ref="category/apex/errorprone.xml/EmptyCatchBlock"
+        message="Empty catch block swallows the error. Log it and rethrow or return a result (sfstack: principle-log-with-nebula)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/bestpractices.xml/QueueableWithoutFinalizer"
+        message="Queueable without a Finalizer loses uncaught failures (sfstack: principle-log-with-nebula)">
+        <priority>3</priority>
+    </rule>
+
+    <!-- principle-inject-to-mock -->
+    <rule name="AvoidIsRunningTest"
+        language="apex"
+        class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+        message="Test.isRunningTest() in production code. Inject the dependency instead (sfstack: principle-inject-to-mock)">
+        <description>Production code that branches on Test.isRunningTest() hides a dependency that should be injected and mocked.</description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+//MethodCallExpression[lower-case(@FullMethodName) = 'test.isrunningtest']
+    [not(ancestor::UserClass[ModifierNode[@Test = true()]])]
+]]></value>
+            </property>
+        </properties>
+    </rule>
+
+    <!-- principle-selector-only-soql -->
+    <rule name="SoqlOutsideSelector"
+        language="apex"
+        class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+        message="Inline SOQL outside a SOQL_ selector. Move the query into the object's selector (sfstack: principle-selector-only-soql)">
+        <description>Queries belong in a SOQL Lib selector class named SOQL_Object. Test classes are exempt.</description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+//SoqlExpression
+    [not(ancestor::UserClass[starts-with(@SimpleName, 'SOQL_')])]
+    [not(ancestor::UserClass[ModifierNode[@Test = true()]])]
+]]></value>
+            </property>
+        </properties>
+    </rule>
+
+    <!-- principle-test-behavior -->
+    <rule ref="category/apex/bestpractices.xml/ApexUnitTestClassShouldHaveAsserts"
+        message="Test method has no assertions (sfstack: principle-test-behavior)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/bestpractices.xml/ApexUnitTestShouldNotUseSeeAllDataTrue"
+        message="Test uses SeeAllData=true. Create test data instead (sfstack: principle-test-behavior)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/bestpractices.xml/ApexUnitTestMethodShouldHaveIsTestAnnotation"
+        message="Test method is missing @IsTest and won't run (sfstack: principle-test-behavior)">
+        <priority>1</priority>
+    </rule>
+    <rule ref="category/apex/bestpractices.xml/ApexUnitTestClassShouldHaveRunAs"
+        message="Test method without System.runAs. Make sure each entry point has at least one permission case (sfstack: principle-test-behavior)">
+        <priority>4</priority>
+    </rule>
+    <rule ref="category/apex/errorprone.xml/TestMethodsMustBeInTestClasses"
+        message="Test method outside an @IsTest class (sfstack: principle-test-behavior)">
+        <priority>3</priority>
+    </rule>
+    <rule ref="category/apex/bestpractices.xml/ApexAssertionsShouldIncludeMessage"
+        message="Assertion without a message (sfstack: principle-test-behavior)">
+        <priority>4</priority>
+    </rule>
+</ruleset>
