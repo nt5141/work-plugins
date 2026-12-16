@@ -6,7 +6,7 @@ A private Claude Code plugin marketplace for work.
 
 | Plugin | Description |
 | --- | --- |
-| [sfstack](plugins/sfstack) | Salesforce development stack: `/sfstack:sf-mode` playbooks, principles, review, scaffolding and in-org verification on TAF, Nebula Logger, SOQL Lib and Apex Mockery |
+| [sfstack](plugins/sfstack) | Salesforce development stack: `/sfstack:sf-setup` to choose a project's frameworks, `/sfstack:sf-mode` playbooks, principles, review, scaffolding and in-org verification on TAF, Nebula Logger, SOQL Lib, Apex Mockery and HTTP callouts with HTTP Mock Lib |
 
 ## Install
 
