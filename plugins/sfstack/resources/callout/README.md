@@ -1,0 +1,37 @@
+# Callout templates
+
+Apex templates that the `scaffold-callout` skill copies into a project. They are real, deployable files, formatted with the sfstack [Prettier template](../prettier/.prettierrc). See [HTTP callouts](../Salesforce-OpenSource-Frameworks-Reference.md#6-http-callouts) for why the stack looks like this.
+
+| File | What it is |
+|---|---|
+| `RestClient.cls` | Base class for callouts through a Named Credential. Adapted from Apex Recipes' `RestClient` (CC0-1.0). Keep the attribution comment. |
+| `RestClientTest.cls` | Its tests, using HTTP Mock Lib. Copied when `http-mock-lib` is on. |
+| `RestClientCalloutMockTest.cls` | The callout tests with a plain `HttpCalloutMock`. Copied when `http-mock-lib` is off. |
+| `*.cls-meta.xml` | Set `apiVersion` to the project's `sourceApiVersion` when copying. |
+
+## The Nebula marker
+
+`RestClient.logFailure` holds its Nebula Logger calls between two marker lines:
+
+```apex
+// sfstack:nebula:begin
+...
+// sfstack:nebula:end
+```
+
+When copying:
+
+- `nebula-logger` on: delete only the two marker lines.
+- `nebula-logger` off: delete the marker lines and everything between them. `logFailure` stays as an empty, overridable hook.
+
+## HTTP Mock Lib namespace
+
+The tests call `new HttpMock()`. When HTTP Mock Lib is installed as its package (`http-mock-lib` `namespace` is `btcdev`), replace every `HttpMock` type reference with `btcdev.HttpMock`.
+
+## Proof
+
+Checked on 2026-12-17 in a scratch org at API 68.0, with HTTP Mock Lib v1.3.0 from source:
+
+- Without the Nebula block: 13 of 13 tests pass.
+- With the block and Nebula Logger v4.19.5 (unlocked) installed: 13 of 13 tests pass.
+- Prettier: clean. sfstack PMD rules: no Critical or Warning findings. The tests get Suggestions only: assertion messages and `System.runAs`, which don't apply to a client with no data access.
