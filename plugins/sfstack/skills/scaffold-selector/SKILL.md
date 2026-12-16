@@ -9,7 +9,7 @@ Inputs: the object API name, the default fields most callers need, and the reusa
 
 ## 1. Prechecks
 
-1. **SOQL Lib installed.** Look for `SOQL.cls` in the project, or a SOQL Lib alias in `sfdx-project.json`. If it's absent, stop and point to https://soql.beyondthecloud.dev/ for install steps.
+1. **SOQL Lib on and installed.** Settle `soql-lib` per [Project stack](../sf-mode/SKILL.md#project-stack). If it's off, stop: "SOQL Lib is off in sfstack.json", and follow the off rule in [principle-selector-only-soql](../principle-selector-only-soql/SKILL.md). If it's on (or there's no `sfstack.json`), look for `SOQL.cls` in the project, or a SOQL Lib alias in `sfdx-project.json`. If it's absent, stop and point to https://soql.beyondthecloud.dev/ for install steps, or to `/sfstack:sf-setup`. With namespace `btcdev`, write `btcdev.SOQL` wherever the templates below say `SOQL` as a type (`extends btcdev.SOQL implements btcdev.SOQL.Selector`, `btcdev.SOQL.mock`).
 2. **Existing selector.** Look for `SOQL_<Name>.cls` or any class that `extends SOQL` for the object. If one exists, add to it. Never create a second selector for the same object.
 3. **Project conventions.** If the project's selectors differ from the template below (naming, security defaults, composition), follow the project. If the project includes SOQL Lib's own `soql-lib-selector` or `soql-lib-testing` skills, follow those too.
 4. **Names.** `<Name>` is the object API name with `__c` removed (`Invoice__c` gives `SOQL_Invoice`), because Apex class names can't contain `__`. Read `sourceApiVersion` from `sfdx-project.json` for the `-meta.xml`.
