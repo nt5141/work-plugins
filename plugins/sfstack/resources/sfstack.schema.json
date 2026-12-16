@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nt5141/work-plugins/plugins/sfstack/resources/sfstack.schema.json",
+  "title": "sfstack project stack",
+  "description": "Which frameworks a Salesforce project uses. Written by /sfstack:sf-setup and read by every sfstack skill. Lives at the project root, next to sfdx-project.json.",
+  "type": "object",
+  "required": [
+    "version",
+    "frameworks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "frameworks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trigger-actions-framework": {
+          "$ref": "#/$defs/library",
+          "description": "Trigger Actions Framework: trigger orchestration through custom metadata."
+        },
+        "soql-lib": {
+          "$ref": "#/$defs/library",
+          "description": "SOQL Lib: fluent queries and SOQL_<Object> selectors. Package namespace: btcdev."
+        },
+        "nebula-logger": {
+          "$ref": "#/$defs/library",
+          "description": "Nebula Logger: logging. Managed package namespace: Nebula."
+        },
+        "apex-mockery": {
+          "$ref": "#/$defs/library",
+          "description": "Apex Mockery: Stub API mocks for unit tests."
+        },
+        "rest-client": {
+          "$ref": "#/$defs/generatedClass",
+          "description": "RestClient: callout base class generated from the sfstack template."
+        },
+        "http-mock-lib": {
+          "$ref": "#/$defs/library",
+          "description": "HTTP Mock Lib: fake HTTP responses in tests. Package namespace: btcdev."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "library": {
+      "type": "object",
+      "required": [
+        "enabled"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "install": {
+          "enum": [
+            "package",
+            "source",
+            "existing"
+          ],
+          "description": "package: unlocked or managed package. source: classes copied into libs/<framework-id>/. existing: found in the project, origin unknown."
+        },
+        "namespace": {
+          "type": "string",
+          "description": "Namespace prefix the code must use, or empty for none."
+        }
+      }
+    },
+    "generatedClass": {
+      "type": "object",
+      "required": [
+        "enabled"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "install": {
+          "enum": [
+            "generated",
+            "existing"
+          ],
+          "description": "generated: copied from the sfstack template. existing: the project already had a callout base class."
+        },
+        "className": {
+          "type": "string",
+          "description": "The base class name. Default RestClient."
+        }
+      }
+    }
+  }
+}

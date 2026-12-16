@@ -18,11 +18,25 @@ The detailed standards live in two reference docs. Skills link to the section th
 - **First message.** Restate the goal and the smallest change that meets it, then proceed.
 - **Todo list.** Match the task to a playbook below and copy its steps into `TodoWrite` before any other work. If no playbook fits, say so and write your own steps in the same style.
 - **Shape before code.** Name the data shape and the layer each change lives in (trigger action, service, selector, controller, LWC, Flow) before you write logic.
-- **Stack.** New automation uses the Trigger Actions Framework. Queries go through SOQL Lib selectors. Logging goes through Nebula Logger. Service tests use Apex Mockery. When the target repo doesn't have a framework installed, say so and ask before adding the package.
+- **Stack.** Use the frameworks the project has on, per [Project stack](#project-stack). With all of them on: new automation uses the Trigger Actions Framework, queries go through SOQL Lib selectors, logging goes through Nebula Logger, service tests use Apex Mockery, and callouts go through a `RestClient` subclass tested with HTTP Mock Lib. Never add a framework the project has off. Ask before adding one that's on but missing.
 - **Unverified APIs.** Before writing code that calls Apex Mockery, SOQL Lib, or TAF custom metadata fields, confirm the exact names in that project's repo or docs. The reference doc lists which details are unverified.
 - **Prove it.** Every code playbook ends with [verify-in-org](../verify-in-org/SKILL.md) evidence pasted verbatim. A check that couldn't run is reported as `not run: <reason>`, never as a pass.
 - **Review.** Before a PR, run the matching review skill: [apex-review](../apex-review/SKILL.md), [lwc-review](../lwc-review/SKILL.md), or [flow-review](../flow-review/SKILL.md). Fix every Critical finding.
 - **Cite.** In your reply, name each principle that changed a decision and the choice it changed.
+
+## Project stack
+
+Every skill tied to a framework follows the project's `sfstack.json`, written by [sf-setup](../sf-setup/SKILL.md). Before a skill applies a framework, settle its state:
+
+1. **Read** `sfstack.json` at the project root, next to `sfdx-project.json`.
+2. **Invalid file.** If it doesn't parse, or fails [the schema](../../resources/sfstack.schema.json), stop and quote the error. Suggest `/sfstack:sf-setup` to repair it. Never fall back to "no file".
+3. **No file.** Behave as sfstack always has: detect each framework in the project, and stop with install steps when one a task needs is missing. Mention `/sfstack:sf-setup` once per session.
+4. **Missing id.** A framework absent from `frameworks` counts as off. Say so, and suggest re-running `/sfstack:sf-setup`.
+5. **Off** (`"enabled": false`): don't generate code for it, don't suggest it, and don't report its absence as a finding. Apply the principle's "when off" rule instead.
+6. **On but missing** from the project: stop and give its install steps, or route to `/sfstack:sf-setup`.
+7. **Namespace.** When `namespace` is set (`Nebula` for Nebula managed, `btcdev` for the SOQL Lib and HTTP Mock Lib packages), prefix every type from that framework in generated code (`btcdev.SOQL`, `Nebula.Logger`).
+
+The framework ids are `trigger-actions-framework`, `soql-lib`, `nebula-logger`, `apex-mockery`, `rest-client` and `http-mock-lib`.
 
 ## Autonomy
 
@@ -56,6 +70,7 @@ Read the principle's skill in full before you apply it.
 ## Task skills
 
 - [scaffold-trigger-action](../scaffold-trigger-action/SKILL.md): new automation on an object through TAF.
+- [sf-setup](../sf-setup/SKILL.md): choose the project's frameworks and save them to `sfstack.json`. Runs only when the user types `/sfstack:sf-setup`.
 - [scaffold-selector](../scaffold-selector/SKILL.md): a new SOQL Lib selector for an object.
 - [verify-in-org](../verify-in-org/SKILL.md): check formatting and PMD, deploy or validate, run Apex tests and Jest, and report evidence.
 - [pmd-apex](../pmd-apex/SKILL.md): run the sfstack PMD ruleset, which ties every violation to a principle, or install it in a project.
