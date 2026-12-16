@@ -15,4 +15,6 @@ A class receives its collaborators (other services, HTTP clients, repositories) 
 - Callouts go through an injectable client, so tests never depend on `HttpCalloutMock` ordering inside business logic.
 - Apex Mockery class and method names are confirmed against https://github.com/salesforce/apex-mockery before generating test code.
 
+**When `apex-mockery` is off** in `sfstack.json` ([Project stack](../sf-mode/SKILL.md#project-stack)): inject the same way. Tests stub collaborators with a hand-written `System.StubProvider` or a small fake class that implements the interface. Don't suggest Apex Mockery. **When `soql-lib` is off,** plain selectors aren't the exception above: inject and stub them like any collaborator.
+
 **Reference:** [Apex Mockery](../../resources/Salesforce-OpenSource-Frameworks-Reference.md#5-apex-mockery), [Apex development](../../resources/Salesforce-Development-Best-Practices.md#5-apex-development).

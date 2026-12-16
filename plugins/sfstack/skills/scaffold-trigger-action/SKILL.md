@@ -9,6 +9,7 @@ Inputs: the object API name, the trigger contexts (before or after, insert, upda
 
 ## 1. Prechecks (stop on any failure)
 
+0. **Project stack.** Settle `trigger-actions-framework` per [Project stack](../sf-mode/SKILL.md#project-stack). If it's off, stop: "TAF is off in sfstack.json". Add the behavior per the off rule in [principle-logic-less-triggers](../principle-logic-less-triggers/SKILL.md) instead.
 1. **Existing triggers.** `Grep` case-insensitively (`-i`) for `trigger\s+\w+\s+on\s+<Object>\b` under the package directories in `sfdx-project.json`. If a trigger exists whose body is anything other than `new MetadataTriggerHandler().run();`, stop. Tell the user the object has a legacy trigger and route to the [Refactor to framework](../sf-mode/playbooks/refactor-to-framework.md) playbook. Its first unit converts the trigger to the handler call, and after that this skill runs normally. Never add a second trigger.
 2. **TAF installed.** Look for `MetadataTriggerHandler.cls` in the project, a TAF alias in `sfdx-project.json` `packageAliases`, or run `sf package installed list --target-org <org>`. If TAF is absent, stop and give the install steps from https://github.com/mitchspano/trigger-actions-framework. Take the package version Id from its README. Never write a version Id from memory.
 3. **API version.** Read `sourceApiVersion` from `sfdx-project.json`. Use it in every `-meta.xml` below.

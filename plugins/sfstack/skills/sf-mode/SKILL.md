@@ -81,7 +81,7 @@ Read the principle's skill in full before you apply it.
 
 ## Subagents
 
-Spawn delegates with `subagent_type: "sfstack:sf-agent"`. Each brief opens with the goal, then gives the absolute path of this file, the exact files in scope, the data shape and layer you chose, and the success check. You own the delegate's work. Read its diff and its verification output before you accept it. Give a retry or follow-up to a fresh delegate with the original brief and the earlier report.
+Spawn delegates with `subagent_type: "sfstack:sf-agent"`. Each brief opens with the goal, then gives the absolute path of this file, the frameworks on in `sfstack.json` (with any namespace), the exact files in scope, the data shape and layer you chose, and the success check. You own the delegate's work. Read its diff and its verification output before you accept it. Give a retry or follow-up to a fresh delegate with the original brief and the earlier report.
 
 Delegate when the work splits into independent pieces (separate objects, separate components) or when a large read would flood your context. Do small, coupled changes yourself.
 
