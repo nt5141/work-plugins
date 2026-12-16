@@ -1,6 +1,6 @@
 # Callout templates
 
-Apex templates that the `scaffold-callout` skill copies into a project. They are real, deployable files, formatted with the sfstack [Prettier template](../prettier/.prettierrc). See [HTTP callouts](../Salesforce-OpenSource-Frameworks-Reference.md#6-http-callouts) for why the stack looks like this.
+Apex templates that [scaffold-callout](../../skills/scaffold-callout/SKILL.md) copies into a project. They are real, deployable files, formatted with the sfstack [Prettier template](../prettier/.prettierrc). See [HTTP callouts](../Salesforce-OpenSource-Frameworks-Reference.md#6-http-callouts) for why the stack looks like this.
 
 | File | What it is |
 |---|---|

@@ -66,12 +66,14 @@ Read the principle's skill in full before you apply it.
 - [principle-inject-to-mock](../principle-inject-to-mock/SKILL.md): designing a service, or reaching for `Test.isRunningTest()`.
 - [principle-test-behavior](../principle-test-behavior/SKILL.md): writing, changing, or keeping a test.
 - [principle-no-hard-coded-ids](../principle-no-hard-coded-ids/SKILL.md): about to type an Id, record type name, URL, or credential.
+- [principle-callouts-through-named-credentials](../principle-callouts-through-named-credentials/SKILL.md): Apex that makes an HTTP callout.
 
 ## Task skills
 
 - [scaffold-trigger-action](../scaffold-trigger-action/SKILL.md): new automation on an object through TAF.
 - [sf-setup](../sf-setup/SKILL.md): choose the project's frameworks and save them to `sfstack.json`. Runs only when the user types `/sfstack:sf-setup`.
 - [scaffold-selector](../scaffold-selector/SKILL.md): a new SOQL Lib selector for an object.
+- [scaffold-callout](../scaffold-callout/SKILL.md): a callout client for an external API, with Named Credential stubs and tests.
 - [verify-in-org](../verify-in-org/SKILL.md): check formatting and PMD, deploy or validate, run Apex tests and Jest, and report evidence.
 - [pmd-apex](../pmd-apex/SKILL.md): run the sfstack PMD ruleset, which ties every violation to a principle, or install it in a project.
 - [prettier-apex](../prettier-apex/SKILL.md): format Apex, check formatting, or set up Prettier in a project.
