@@ -10,7 +10,7 @@ Review the Apex the user points at (file, folder, or diff). If none is given, re
 ## Process
 
 1. Identify the files in scope (`force-app/**/classes`, `triggers`, `customMetadata`) and their paired test classes.
-2. Check which frameworks the project uses: TAF (`MetadataTriggerHandler`), SOQL Lib (`SOQL.cls` or `extends SOQL`), Nebula Logger (`Logger.` calls or the package in `sfdx-project.json`). Apply a framework's checks only when the project uses it, and note a missing framework as a Suggestion.
+2. Check which frameworks the project uses: TAF (`MetadataTriggerHandler`), SOQL Lib (`SOQL.cls` or `extends SOQL`), Nebula Logger (`Logger.` calls or the package in `sfdx-project.json`), RestClient (`extends RestClient`, or a class building `callout:` endpoints), HTTP Mock Lib (`HttpMock` in tests). Apply a framework's checks only when the project uses it, and note a missing framework as a Suggestion.
 3. Run [pmd-apex](../pmd-apex/SKILL.md) on the files in scope, if it can run. Fold its findings into your report at the severity it gives, and mark them `(PMD)`. If PMD can't run, say why and check every line below by hand.
 4. Check each category below, noting file and line for every finding. When PMD ran, these lines are covered and need no second look: SOQL or DML written directly inside a loop in the same method, `Trigger.new[0]`, a missing sharing declaration, dynamic SOQL from input, hard-coded Ids in Apex, `System.debug`, empty catch blocks, test methods with no assertions, and `SeeAllData=true`. PMD can't see the rest. Always check these by hand:
    - a query or DML inside a helper called from a loop,
@@ -54,6 +54,16 @@ Review the Apex the user points at (file, folder, or diff). If none is given, re
 - A TAF action class that calls `Logger.saveLog()`, or a TAF object with logging but no single per-transaction save point
 - Empty catch blocks, or exceptions swallowed without logging or rethrowing
 - Secrets or personal data in log messages
+
+**Callouts** ([principle-callouts-through-named-credentials](../principle-callouts-through-named-credentials/SKILL.md))
+- An `HttpRequest` built outside the API client class, or a callout from a service, controller or trigger action directly
+- An endpoint that isn't `callout:<NamedCredential>`, or a token, API key or password in code, labels or settings
+- No explicit timeout
+- A callout after DML in the same transaction, or a synchronous or `@future` callout reachable from a trigger
+- A response body parsed without checking the status code
+- Automatic retries of a POST, or retries looping inside one transaction
+- Logging that passes every request header, or logs an `Authorization` value
+- A client test with no 4xx or 5xx case
 
 **Design** ([principle-inject-to-mock](../principle-inject-to-mock/SKILL.md))
 - Collaborators constructed inside methods, so they can't be mocked

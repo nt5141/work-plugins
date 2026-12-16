@@ -96,7 +96,7 @@ For each framework that is now on but not present, show the change and ask befor
   - SOQL Lib: the classes its install docs list (https://soql.beyondthecloud.dev/).
   - Apex Mockery: `force-app/src/classes`.
   - TAF and Nebula Logger: follow their README's source install section.
-- **`rest-client`.** Generate the base class and its test with the `scaffold-callout` rules (the `scaffold-callout` skill, step 2).
+- **`rest-client`.** Generate the base class and its test with the `scaffold-callout` rules ([scaffold-callout](../scaffold-callout/SKILL.md), step 2).
 
 ## 6. Install into an org
 
