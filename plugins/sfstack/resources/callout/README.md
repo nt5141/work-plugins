@@ -5,8 +5,10 @@ Apex templates that [scaffold-callout](../../skills/scaffold-callout/SKILL.md) c
 | File | What it is |
 |---|---|
 | `RestClient.cls` | Base class for callouts through a Named Credential. Adapted from Apex Recipes' `RestClient` (CC0-1.0). Keep the attribution comment. |
-| `RestClientTest.cls` | Its tests, using HTTP Mock Lib. Copied when `http-mock-lib` is on. |
-| `RestClientCalloutMockTest.cls` | The callout tests with a plain `HttpCalloutMock`. Copied when `http-mock-lib` is off. |
+| `RestClientTest.cls` | Tests that make no callout: request building, query encoding, timeouts, header redaction. Always copied. |
+| `RestClientHttpMockTest.cls` | Callout tests using HTTP Mock Lib. Copied when `http-mock-lib` is on. |
+| `RestClientCalloutMockTest.cls` | The same callout tests with a plain `HttpCalloutMock`. Copied when `http-mock-lib` is off. |
+| `RestClientLoggingTest.cls` | Proves a failed call is logged without secret request or response headers. Copied when `nebula-logger` is on. |
 | `*.cls-meta.xml` | Set `apiVersion` to the project's `sourceApiVersion` when copying. |
 
 ## The Nebula marker
@@ -32,6 +34,7 @@ The tests call `new HttpMock()`. When HTTP Mock Lib is installed as its package 
 
 Checked on 2026-12-17 in a scratch org at API 68.0, with HTTP Mock Lib v1.3.0 from source:
 
-- Without the Nebula block: 13 of 13 tests pass.
-- With the block and Nebula Logger v4.19.5 (unlocked) installed: 13 of 13 tests pass.
+- Without the Nebula block: `RestClientTest` (7), `RestClientHttpMockTest` (3) and `RestClientCalloutMockTest` (3) pass, 13 of 13.
+- With the block and Nebula Logger v4.19.5 (unlocked): the same 13 plus `RestClientLoggingTest` pass. That test failed before the response-header allowlist, because Nebula logged `Set-Cookie`.
+- `RestClient` also compiles with its `-meta.xml` at API 45.0, 50.0 and 59.0.
 - Prettier: clean. sfstack PMD rules: no Critical or Warning findings. The tests get Suggestions only: assertion messages and `System.runAs`, which don't apply to a client with no data access.

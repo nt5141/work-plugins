@@ -59,7 +59,7 @@ Then, for each newly chosen framework that isn't already present, ask how to ins
 | `rest-client` | `generated` (always) | |
 | `http-mock-lib` | `package` (namespace `btcdev`) or `source` (no namespace) | `source` |
 
-**Namespaced project:** an unlocked package without a namespace can't install into an org with a namespace. Default `trigger-actions-framework`, `apex-mockery` and Nebula unlocked to `source` instead, and say why. The namespaced packages (Nebula managed, SOQL Lib, HTTP Mock Lib) still work.
+**Namespaced project:** an unlocked package without a namespace can't install into an org with a namespace. Default `trigger-actions-framework` and `apex-mockery` to `source` instead, and say why. Default `nebula-logger` to the managed package (namespace `Nebula`), which installs there. The other namespaced packages (SOQL Lib, HTTP Mock Lib) still work.
 
 Before offering a package, check the library still publishes one: read its README or latest release.
 
@@ -91,11 +91,13 @@ Write all six ids, with `"enabled": false` for the ones not chosen. Omit `$schem
 For each framework that is now on but not present, show the change and ask before making it:
 
 - **Package.** Add an alias to `sfdx-project.json` `packageAliases`. Read the package version Id (`04t…`) from the library's README or latest release at this moment. Never write one from memory.
-- **Source.** Download the library's classes from its latest release tag into `libs/<framework-id>/main/default/classes/`. Add `{ "path": "libs/<framework-id>" }` to `packageDirectories`. Copy only the library classes, not its tests, recipes or sample apps. Keep each library's `LICENSE` file in `libs/<framework-id>/`, and keep the copyright notices in the classes.
-  - HTTP Mock Lib: `force-app/main/default/classes/HttpMock.cls` (the no-namespace copy).
-  - SOQL Lib: the classes its install docs list (https://soql.beyondthecloud.dev/).
-  - Apex Mockery: `force-app/src/classes`.
-  - TAF and Nebula Logger: follow their README's source install section.
+- **Source.** From the library's latest release tag, copy the directory listed below into `libs/<framework-id>/`, keeping its folder structure. Add `{ "path": "libs/<framework-id>" }` to `packageDirectories`. Leave out tests, recipes and sample apps, but keep every other metadata type in that directory: TAF needs its custom metadata types and Nebula Logger its objects, platform events and components, not just classes. Keep each library's `LICENSE` file in `libs/<framework-id>/`, and keep the copyright notices in the classes.
+  - `trigger-actions-framework`: the `trigger-actions-framework/` directory.
+  - `nebula-logger`: `nebula-logger/core/` only (the plugins are optional and separate).
+  - `soql-lib`: the `package/` directory.
+  - `apex-mockery`: `force-app/src/`.
+  - `http-mock-lib`: `force-app/main/default/classes/HttpMock.cls` and its `-meta.xml` (the no-namespace copy).
+  - Confirm each path in the library's `sfdx-project.json` at that tag before copying, since repos move.
 - **`rest-client`.** Generate the base class and its test with the `scaffold-callout` rules ([scaffold-callout](../scaffold-callout/SKILL.md), step 2).
 
 ## 6. Install into an org

@@ -304,7 +304,7 @@ Logger.error('Weather API returned ' + response.getStatusCode())
 ```
 
 - Request headers are logged **only** when named in `headersToLog`, and their values only when the `StoreHttpRequestHeaderValues` Logger parameter is on. Pass only keys that are safe to log.
-- Response headers are all logged when `StoreHttpResponseHeaderValues` is on. Turn it off for APIs that return tokens or cookies in headers.
+- `setHttpResponseDetails(HttpResponse)` logs every response header when `StoreHttpResponseHeaderValues` is on, including `Set-Cookie` (seen in a scratch org on 2026-12-17). sfstack's `RestClient` therefore logs a copy of the response that keeps only allowlisted headers (`responseHeadersToLog`).
 - Bodies go through Nebula's data masking rules. Add a rule for any secret an API returns in its body.
 - The client logs. The entry point saves, once (`Logger.saveLog()`).
 

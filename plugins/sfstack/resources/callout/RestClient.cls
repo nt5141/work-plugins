@@ -44,8 +44,14 @@ public virtual with sharing class RestClient {
   protected Integer timeoutMs = 10000;
   @TestVisible
   protected Boolean throwOnError = false;
-  /** Extra header names (any case) that must never be logged. */
+  /** Extra request header names (any case) that must never be logged. */
   protected Set<String> sensitiveHeaders = new Set<String>();
+  /** Response header names (any case) that may be logged. All others are dropped. */
+  protected Set<String> responseHeadersToLog = new Set<String>{
+    'content-type',
+    'retry-after',
+    'x-request-id'
+  };
 
   public RestClient(String namedCredentialName) {
     this.namedCredentialName = namedCredentialName;
@@ -192,7 +198,9 @@ public virtual with sharing class RestClient {
       new List<String>(redactHeaders(headers, sensitiveHeaders).keySet())
     );
     if (response != null) {
-      entry.setHttpResponseDetails(response);
+      entry.setHttpResponseDetails(
+        redactResponse(response, responseHeadersToLog)
+      );
     }
     // sfstack:nebula:end
   }
@@ -214,6 +222,33 @@ public virtual with sharing class RestClient {
       }
     }
     return pairs.isEmpty() ? '' : '?' + String.join(pairs, '&');
+  }
+
+  @TestVisible
+  static HttpResponse redactResponse(
+    HttpResponse response,
+    Set<String> allowedHeaders
+  ) {
+    Set<String> allowed = new Set<String>();
+    for (
+      String name : allowedHeaders == null ? new Set<String>() : allowedHeaders
+    ) {
+      allowed.add(name.toLowerCase());
+    }
+    HttpResponse copy = new HttpResponse();
+    copy.setStatusCode(response.getStatusCode());
+    if (response.getStatus() != null) {
+      copy.setStatus(response.getStatus());
+    }
+    if (response.getBody() != null) {
+      copy.setBody(response.getBody());
+    }
+    for (String key : response.getHeaderKeys()) {
+      if (key != null && allowed.contains(key.toLowerCase())) {
+        copy.setHeader(key, response.getHeader(key));
+      }
+    }
+    return copy;
   }
 
   @TestVisible
