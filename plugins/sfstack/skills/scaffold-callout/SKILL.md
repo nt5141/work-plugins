@@ -21,7 +21,7 @@ Copy from the plugin's [callout templates](../../resources/callout/README.md):
 
 - `RestClient.cls` and its `-meta.xml`.
 - **The Nebula marker.** If `nebula-logger` is on, delete only the `// sfstack:nebula:begin` and `// sfstack:nebula:end` lines. If it's off, delete those lines and everything between them. With namespace `Nebula`, prefix `Logger` and `LogEntryEventBuilder` with `Nebula.`.
-- **Tests.** `RestClientTest.cls` when `http-mock-lib` is on, otherwise `RestClientCalloutMockTest.cls` renamed to `RestClientTest`. With `http-mock-lib` namespace `btcdev`, write every `HttpMock` type as `btcdev.HttpMock`.
+- **Tests.** Always copy `RestClientTest.cls` (request building, query encoding, timeouts, header redaction). Add `RestClientHttpMockTest.cls` when `http-mock-lib` is on, otherwise `RestClientCalloutMockTest.cls`. Add `RestClientLoggingTest.cls` when `nebula-logger` is on. With `http-mock-lib` namespace `btcdev`, write every `HttpMock` type as `btcdev.HttpMock`. With `nebula-logger` namespace `Nebula`, write `Nebula.Logger` and the `Nebula__` prefix on `LogEntry__c` and its fields in `RestClientLoggingTest`.
 - **Rename.** If `className` isn't `RestClient`, rename the class and every reference.
 
 ## 3. Client
@@ -32,6 +32,7 @@ Copy from the plugin's [callout templates](../../resources/callout/README.md):
 public with sharing class WeatherClient extends RestClient {
   public WeatherClient() {
     super('Weather_API');
+    throwOnErrorStatus();
   }
 
   public Forecast getForecast(String city) {
@@ -54,6 +55,7 @@ Rules:
 - A reserved word as a JSON key (`number`, `date`, `type`) can't be an Apex field name. Rename it in the JSON before deserializing, and note it in a comment.
 - The client has no business logic, queries or DML. Services hold the rules and take the client injected ([principle-inject-to-mock](../principle-inject-to-mock/SKILL.md)).
 - Override the timeout with `withTimeout(ms)` in the constructor only when the API needs more than 10 seconds.
+- Failure logs keep only allowlisted response headers (`Content-Type`, `Retry-After`, `X-Request-Id`). If the API returns another header worth logging that carries no secret, add its name to `responseHeadersToLog` in the constructor. Add request headers that carry secrets to `sensitiveHeaders`.
 
 ## 4. Named Credential and External Credential
 
