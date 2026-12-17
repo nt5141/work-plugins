@@ -14,4 +14,6 @@ One trigger per object. Its body is only `new MetadataTriggerHandler().run();` i
 - Trigger Action order numbers leave gaps (10, 20, 30) so actions can be inserted later.
 - An object with a legacy handler trigger is moved to TAF through the `refactor-to-framework` playbook, not extended in place.
 
-**Reference:** [Trigger Actions Framework](../../resources/Salesforce-OpenSource-Frameworks-Reference.md#2-trigger-actions-framework), [Plugin guidance](../../resources/Salesforce-OpenSource-Frameworks-Reference.md#7-plugin-guidance).
+**When `trigger-actions-framework` is off** in `sfstack.json` ([Project stack](../sf-mode/SKILL.md#project-stack)): still one trigger per object, and its body is one call to the object's single handler class (`<Object>TriggerHandler`), which dispatches by context. New behavior is a new method on that handler, one per purpose, bulk-safe. The `TA_` naming, Trigger Action metadata and order checks don't apply, and a handler trigger is not routed to `refactor-to-framework`.
+
+**Reference:** [Trigger Actions Framework](../../resources/Salesforce-OpenSource-Frameworks-Reference.md#2-trigger-actions-framework), [Plugin guidance](../../resources/Salesforce-OpenSource-Frameworks-Reference.md#8-plugin-guidance).

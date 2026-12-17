@@ -21,8 +21,9 @@ Ask before writing these files. They're added to the user's repo. If the user de
 1. Copy [sfstack-apex-ruleset.xml](../../resources/pmd/sfstack-apex-ruleset.xml) to `config/pmd/sfstack-apex-ruleset.xml`, but only if that file doesn't exist.
 2. If there's no `<config>`, copy [code-analyzer.yml](../../resources/pmd/code-analyzer.yml) to the project root. If one exists, add `config/pmd/sfstack-apex-ruleset.xml` to its `engines.pmd.custom_rulesets` list, and keep everything else unchanged.
 3. Fit the ruleset to the project's stack, and record each change as a line in the file's header comment in the form `Tailored: <rule> <removed|priority n> because <reason>`:
-   - No SOQL Lib (`SOQL.cls` or `extends SOQL`)? Remove `SoqlOutsideSelector`, or every query is flagged.
-   - No Nebula Logger? Lower `AvoidDebugStatements` to priority 4, and change its message to `System.debug on a production path. Use the project's logging framework (sfstack: principle-log-with-nebula)`. Tell the user that sfstack expects a logging framework.
+   - Read `sfstack.json` first ([Project stack](../sf-mode/SKILL.md#project-stack)). A framework that's off there counts as absent below, even if its classes are still in the project. Without the file, detect.
+   - No SOQL Lib (`soql-lib` off, or no `SOQL.cls` or `extends SOQL`)? Remove `SoqlOutsideSelector`, or every query is flagged.
+   - No Nebula Logger (`nebula-logger` off, or not detected)? Lower `AvoidDebugStatements` to priority 4, and change its message to `System.debug on a production path. Use the project's logging framework (sfstack: principle-log-with-nebula)`. Tell the user that sfstack expects a logging framework.
 4. Optional, for editors: the same XML works as the ruleset for the PMD CLI and the Apex PMD VS Code extension.
 
 ## 3. Update

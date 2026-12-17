@@ -2,7 +2,7 @@
 
 Move legacy code onto the stack without changing behavior: handler triggers onto the Trigger Actions Framework, inline SOQL onto SOQL Lib selectors, and `System.debug` onto Nebula Logger.
 
-1. **Inventory.** List every trigger, handler class, inline query, and `System.debug` in scope, with file and line. Confirm the target frameworks are installed in the project. If one isn't, stop and ask before adding it.
+1. **Inventory.** List every trigger, handler class, inline query, and `System.debug` in scope, with file and line. Move only onto frameworks that are on in `sfstack.json` ([Project stack](../../sf-mode/SKILL.md#project-stack)), and skip the steps for the others. Confirm each target framework is installed. If one is on but missing, stop and ask before adding it.
 2. **Characterization tests first.** Write or extend real-DML tests that pin the current behavior of each trigger and service in scope, including 200-record cases. Run them and confirm they pass before you change anything.
 3. **Convert the trigger first, by hand.** This unit runs before any other, so the old logic keeps running while you move it:
    - Replace the trigger body with `new MetadataTriggerHandler().run();` and make the trigger list all seven contexts. Delete any other trigger on the object, folding its call into the wrapper below.

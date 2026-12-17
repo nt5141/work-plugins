@@ -148,6 +148,27 @@ function checkRulesets(root, errors) {
   }
 }
 
+function checkFrameworkIds(root, errors) {
+  const schemaFile = path.join(root, 'resources', 'sfstack.schema.json');
+  if (!fs.existsSync(schemaFile)) return;
+  let ids;
+  try {
+    ids = Object.keys(JSON.parse(fs.readFileSync(schemaFile, 'utf8')).properties?.frameworks?.properties ?? {});
+  } catch (e) {
+    errors.push(`${rel(root, schemaFile)}: invalid JSON (${e.message})`);
+    return;
+  }
+  const setupFile = path.join(root, 'skills', 'sf-setup', 'SKILL.md');
+  if (!fs.existsSync(setupFile)) {
+    errors.push(`${rel(root, schemaFile)}: framework ids need ${rel(root, setupFile)}`);
+    return;
+  }
+  const text = fs.readFileSync(setupFile, 'utf8');
+  for (const id of ids) {
+    if (!text.includes(`\`${id}\``)) errors.push(`${rel(root, setupFile)}: framework id \`${id}\` is not named`);
+  }
+}
+
 export function checkPlugin(pluginDir) {
   const root = path.resolve(pluginDir);
   const errors = [];
@@ -160,6 +181,7 @@ export function checkPlugin(pluginDir) {
   }
   checkModeIndex(root, errors);
   checkRulesets(root, errors);
+  checkFrameworkIds(root, errors);
   return errors;
 }
 
