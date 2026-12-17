@@ -104,3 +104,34 @@ test('accepts tagged ruleset rule', () => {
   });
   assert.deepEqual(checkPlugin(dir), []);
 });
+
+const schema = (ids) =>
+  JSON.stringify({ properties: { frameworks: { properties: Object.fromEntries(ids.map((i) => [i, {}])) } } });
+
+test('reports framework id missing from sf-setup', () => {
+  const dir = makePlugin({
+    'resources/sfstack.schema.json': schema(['soql-lib', 'rest-client']),
+    'skills/sf-setup/SKILL.md': skill('sf-setup', 'Uses `soql-lib`.'),
+  });
+  const errors = checkPlugin(dir);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /rest-client/);
+});
+
+test('reports unparseable schema', () => {
+  const dir = makePlugin({
+    'resources/sfstack.schema.json': '{',
+    'skills/sf-setup/SKILL.md': skill('sf-setup'),
+  });
+  const errors = checkPlugin(dir);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /sfstack\.schema\.json/);
+});
+
+test('accepts schema ids named in sf-setup', () => {
+  const dir = makePlugin({
+    'resources/sfstack.schema.json': schema(['soql-lib']),
+    'skills/sf-setup/SKILL.md': skill('sf-setup', 'Uses `soql-lib`.'),
+  });
+  assert.deepEqual(checkPlugin(dir), []);
+});

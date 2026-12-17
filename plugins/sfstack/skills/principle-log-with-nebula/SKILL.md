@@ -16,4 +16,8 @@ Production diagnostics go through Nebula Logger, not `System.debug`. Log entries
 - No logging inside tight loops, because platform event volume counts against limits.
 - LWC uses the `logger` component. Flow uses the Logger invocable actions.
 
+**Nebula managed package** (`nebula-logger` namespace `Nebula`): write `Nebula.Logger` and `Nebula.LogEntryEventBuilder`.
+
+**When `nebula-logger` is off** in `sfstack.json` ([Project stack](../sf-mode/SKILL.md#project-stack)): keep the rules that don't need a logger. Caught exceptions are rethrown or turned into a meaningful result, never swallowed. Nothing logged anywhere contains secrets or unnecessary personal data. Nothing is logged inside tight loops. Drop the `Logger.*`, `saveLog()` and LWC/Flow logger checks. If the project has its own logging class, follow it, and don't suggest Nebula Logger.
+
 **Reference:** [Nebula Logger](../../resources/Salesforce-OpenSource-Frameworks-Reference.md#3-nebula-logger), [Error and execution handling](../../resources/Salesforce-Development-Best-Practices.md#2-error-and-execution-handling).

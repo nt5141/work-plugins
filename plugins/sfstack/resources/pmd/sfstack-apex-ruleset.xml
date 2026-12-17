@@ -86,8 +86,10 @@
         message="Hard-coded record Id. Look it up by DeveloperName or read it from Custom Metadata (sfstack: principle-no-hard-coded-ids)">
         <priority>1</priority>
     </rule>
+
+    <!-- principle-callouts-through-named-credentials -->
     <rule ref="category/apex/security.xml/ApexSuggestUsingNamedCred"
-        message="Credentials in code. Use a Named Credential (sfstack: principle-no-hard-coded-ids)">
+        message="Credentials in code. Call out through a Named Credential (sfstack: principle-callouts-through-named-credentials)">
         <priority>1</priority>
     </rule>
 

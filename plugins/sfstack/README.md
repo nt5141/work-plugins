@@ -1,6 +1,6 @@
 # sfstack
 
-A Salesforce development stack for Claude Code. It routes Salesforce work through playbooks, holds the team's standards as short principle skills, scaffolds code on a fixed set of open-source frameworks, and proves the work in an org before calling it done.
+A Salesforce development stack for Claude Code. It routes Salesforce work through playbooks, holds the team's standards as short principle skills, scaffolds code on open-source frameworks you choose per project, and proves the work in an org before calling it done.
 
 The shape follows [pstack](https://github.com/cursor/plugins/tree/main/pstack): one entry command, playbooks, one-rule principles, and a delegate agent. sfstack is standalone and doesn't need pstack.
 
@@ -12,8 +12,10 @@ The shape follows [pstack](https://github.com/cursor/plugins/tree/main/pstack): 
 | Logging | [Nebula Logger](https://github.com/jongpie/NebulaLogger) |
 | Queries and selectors | [SOQL Lib](https://github.com/beyond-the-cloud-dev/soql-lib) |
 | Unit-test mocking | [Apex Mockery](https://github.com/salesforce/apex-mockery) |
+| HTTP callouts | `RestClient` base class on Named Credentials, generated from [Apex Recipes](https://github.com/trailheadapps/apex-recipes) |
+| Callout tests | [HTTP Mock Lib](https://github.com/beyond-the-cloud-dev/http-mock-lib) |
 
-The skills check that each framework is installed in your project and stop with install steps if it isn't.
+Each project picks which of these it uses with `/sfstack:sf-setup`, which saves the choice to `sfstack.json` at the project root. Every skill follows that file: it never generates code for a framework you turned off, and stops with install steps when one you turned on is missing. Without the file, the skills detect what's installed.
 
 ## Install
 
@@ -30,7 +32,13 @@ Requires the Salesforce CLI (`sf`). The following are used when present, and the
 
 ## Quick start
 
-Start any non-trivial Salesforce task with `/sfstack:sf-mode`:
+In each Salesforce project, choose its stack once:
+
+```
+/sfstack:sf-setup
+```
+
+Then start any non-trivial Salesforce task with `/sfstack:sf-mode`:
 
 ```
 /sfstack:sf-mode when an Opportunity moves to Closed Won, create a renewal Opportunity one year out.
@@ -57,9 +65,11 @@ Start any non-trivial Salesforce task with `/sfstack:sf-mode`:
 
 | Skill | Use it when |
 |---|---|
+| `/sfstack:sf-setup` | Choosing a project's frameworks, saving them to `sfstack.json`, and adding them to the project. Runs only when you type it. |
 | `/sfstack:sf-mode` | Starting any non-trivial Salesforce task. Runs only when you type it. |
 | `/sfstack:scaffold-trigger-action` | Adding automation to an object through TAF |
 | `/sfstack:scaffold-selector` | Adding or extending a SOQL Lib selector |
+| `/sfstack:scaffold-callout` | Calling an external REST API: client class, Named Credential stubs, tests |
 | `/sfstack:verify-in-org` | Proving a change: formatting, PMD, validate or deploy, Apex tests, Jest |
 | `/sfstack:pmd-apex` | Running the sfstack PMD ruleset, which ties every violation to a principle, or installing it in a project |
 | `/sfstack:prettier-apex` | Formatting Apex, checking formatting in CI, or setting up Prettier in a project |
@@ -79,6 +89,7 @@ Start any non-trivial Salesforce task with `/sfstack:sf-mode`:
 | `principle-inject-to-mock` | Pass collaborators in so tests can stub them. |
 | `principle-test-behavior` | Assert observable behavior, with bulk, negative, and permission cases. |
 | `principle-no-hard-coded-ids` | Read Ids and settings from metadata, not literals. |
+| `principle-callouts-through-named-credentials` | Callouts go through a client on a Named Credential, with a timeout, never after DML, async from triggers. |
 
 Every principle has rules in the [sfstack PMD ruleset](resources/pmd/sfstack-apex-ruleset.xml): 27 rules in all, including two custom XPath rules for inject-to-mock and selector-only SOQL. Each violation's message names its principle. `npm run validate` checks that every rule names a principle that exists.
 
@@ -97,10 +108,12 @@ The detailed standards live in [`resources/`](resources). Skills link to the sec
 - [Salesforce Development Best Practices](resources/Salesforce-Development-Best-Practices.md)
 - [Salesforce Open-Source Frameworks Reference](resources/Salesforce-OpenSource-Frameworks-Reference.md)
 
-Config templates that `pmd-apex` and `prettier-apex` install into a project:
+Templates that skills install into a project:
 
 - [`resources/pmd/`](resources/pmd): `sfstack-apex-ruleset.xml` and `code-analyzer.yml`
 - [`resources/prettier/`](resources/prettier): `.prettierrc` and `.prettierignore`, matching `sf project generate`
+- [`resources/callout/`](resources/callout/README.md): `RestClient` and its tests, for `scaffold-callout`
+- [`resources/sfstack.schema.json`](resources/sfstack.schema.json): the format `sf-setup` writes
 
 Re-check the frameworks reference at every release, or at least every six months. Package version Ids are deliberately absent, so read them from each project's README at install time.
 
@@ -110,14 +123,17 @@ Re-check the frameworks reference at every release, or at least every six months
 .claude-plugin/plugin.json
 agents/sf-agent.md
 resources/                       reference docs (source of truth)
+  sfstack.schema.json            format of a project's sfstack.json
+  callout/                       RestClient templates and tests
   pmd/                           PMD ruleset + Code Analyzer config
   prettier/                      Prettier config templates
 skills/
+  sf-setup/SKILL.md              per-project framework choice
   sf-mode/SKILL.md               entry point
   sf-mode/playbooks/*.md
   principle-*/SKILL.md           one rule each
   apex-review/  lwc-review/  flow-review/
-  scaffold-trigger-action/  scaffold-selector/
+  scaffold-trigger-action/  scaffold-selector/  scaffold-callout/
   pmd-apex/  prettier-apex/
   verify-in-org/
 ```
@@ -128,6 +144,6 @@ From the repository root:
 
 ```
 npm test            # validator unit tests
-npm run validate    # check skill frontmatter, links, anchors, the sf-mode index, and PMD rule principle tags
+npm run validate    # check skill frontmatter, links, anchors, the sf-mode index, PMD rule principle tags, and sfstack.json framework ids
 claude plugin validate plugins/sfstack
 ```

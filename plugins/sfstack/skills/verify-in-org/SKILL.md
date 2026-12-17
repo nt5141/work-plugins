@@ -49,7 +49,7 @@ sf apex run test --class-names <TestClass1> --class-names <TestClass2> --code-co
 npm run test:unit -- <changed lwc folders...>
 ```
 
-If a package the change depends on (TAF, Nebula Logger, SOQL Lib) is not installed in the target org, the deploy fails on missing types. Report that as `fail: dependency <name> not in org`, and don't try to install it.
+If a package the change depends on is not installed in the target org, the deploy fails on missing types. The dependencies are the frameworks on in `sfstack.json` with `"install": "package"` ([Project stack](../sf-mode/SKILL.md#project-stack)), or, without the file, any of TAF, Nebula Logger, SOQL Lib, Apex Mockery and HTTP Mock Lib the changed code uses. Report that as `fail: dependency <name> not in org`, and don't try to install it. Source installs under `libs/` deploy with the change.
 
 ## 3. Report
 
