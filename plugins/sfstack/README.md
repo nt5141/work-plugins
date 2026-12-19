@@ -1,6 +1,6 @@
 # sfstack
 
-A Salesforce development stack for Claude Code. It routes Salesforce work through playbooks, holds the team's standards as short principle skills, scaffolds code on open-source frameworks you choose per project, and proves the work in an org before calling it done.
+A Salesforce development stack for Claude Code and Antigravity CLI. It routes Salesforce work through playbooks, holds the team's standards as short principle skills, scaffolds code on open-source frameworks you choose per project, and proves the work in an org before calling it done.
 
 The shape follows [pstack](https://github.com/cursor/plugins/tree/main/pstack): one entry command, playbooks, one-rule principles, and a delegate agent. sfstack is standalone and doesn't need pstack.
 
@@ -19,9 +19,17 @@ Each project picks which of these it uses with `/sfstack:sf-setup`, which saves 
 
 ## Install
 
+### Claude Code
+
 ```
 /plugin marketplace add nt5141/work-plugins
 /plugin install sfstack@work-plugins
+```
+
+### Antigravity CLI
+
+```
+agy plugin install ./plugins/sfstack
 ```
 
 Requires the Salesforce CLI (`sf`). The following are used when present, and their checks report `not run` otherwise:
@@ -120,6 +128,7 @@ Re-check the frameworks reference at every release, or at least every six months
 ## Structure
 
 ```
+.antigravity-plugin/plugin.json
 .claude-plugin/plugin.json
 agents/sf-agent.md
 resources/                       reference docs (source of truth)
@@ -144,6 +153,7 @@ From the repository root:
 
 ```
 npm test            # validator unit tests
-npm run validate    # check skill frontmatter, links, anchors, the sf-mode index, PMD rule principle tags, and sfstack.json framework ids
+npm run validate    # check manifests, skill frontmatter, links, anchors, the sf-mode index, PMD rule principle tags, and sfstack.json framework ids
 claude plugin validate plugins/sfstack
+agy plugin validate --strict plugins/sfstack
 ```

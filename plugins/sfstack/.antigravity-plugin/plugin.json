@@ -1,0 +1,19 @@
+{
+  "name": "sfstack",
+  "displayName": "sfstack",
+  "version": "0.4.0",
+  "logo": "assets/logo.png",
+  "description": "Salesforce development stack: sf-mode playbooks, principles, review, scaffolding and in-org verification on frameworks you choose per project with sf-setup: Trigger Actions Framework, Nebula Logger, SOQL Lib, Apex Mockery, and HTTP callouts on Named Credentials with HTTP Mock Lib.",
+  "author": {
+    "name": "nt4151"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nt5141/work-plugins"
+  },
+  "suggestedPrompts": [
+    "Set up sfstack.json for this Salesforce project",
+    "Review my Apex classes and tests for governor-limit and security issues",
+    "Scaffold a Trigger Actions Framework action and tests for Account"
+  ]
+}

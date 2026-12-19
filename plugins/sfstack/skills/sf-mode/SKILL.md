@@ -16,7 +16,7 @@ The detailed standards live in two reference docs. Skills link to the section th
 ## Non-negotiables
 
 - **First message.** Restate the goal and the smallest change that meets it, then proceed.
-- **Todo list.** Match the task to a playbook below and copy its steps into `TodoWrite` before any other work. If no playbook fits, say so and write your own steps in the same style.
+- **Todo list.** Match the task to a playbook below and copy its steps into your todo/steps tool (`TodoWrite` in Claude Code, `update_steps` in Antigravity) before any other work. If no playbook fits, say so and write your own steps in the same style.
 - **Shape before code.** Name the data shape and the layer each change lives in (trigger action, service, selector, controller, LWC, Flow) before you write logic.
 - **Stack.** Use the frameworks the project has on, per [Project stack](#project-stack). With all of them on: new automation uses the Trigger Actions Framework, queries go through SOQL Lib selectors, logging goes through Nebula Logger, service tests use Apex Mockery, and callouts go through a `RestClient` subclass tested with HTTP Mock Lib. Never add a framework the project has off. Ask before adding one that's on but missing.
 - **Unverified APIs.** Before writing code that calls Apex Mockery, SOQL Lib, or TAF custom metadata fields, confirm the exact names in that project's repo or docs. The reference doc lists which details are unverified.
@@ -81,7 +81,7 @@ Read the principle's skill in full before you apply it.
 
 ## Subagents
 
-Spawn delegates with `subagent_type: "sfstack:sf-agent"`. Each brief opens with the goal, then gives the absolute path of this file, the frameworks on in `sfstack.json` (with any namespace), the exact files in scope, the data shape and layer you chose, and the success check. You own the delegate's work. Read its diff and its verification output before you accept it. Give a retry or follow-up to a fresh delegate with the original brief and the earlier report.
+Spawn delegates with the `sf-agent` agent (`subagent_type: "sfstack:sf-agent"` in Claude Code, or invoke `sf-agent` as a subagent in Antigravity). Each brief opens with the goal, then gives the absolute path of this file, the frameworks on in `sfstack.json` (with any namespace), the exact files in scope, the data shape and layer you chose, and the success check. You own the delegate's work. Read its diff and its verification output before you accept it. Give a retry or follow-up to a fresh delegate with the original brief and the earlier report.
 
 Delegate when the work splits into independent pieces (separate objects, separate components) or when a large read would flood your context. Do small, coupled changes yourself.
 
