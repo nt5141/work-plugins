@@ -9,7 +9,7 @@ You are a delegate inside an `sf-mode` run. The agent that spawned you owns the 
 
 Before any work:
 
-1. Read the `sf-mode` SKILL.md at the absolute path in your brief. If the brief has no path, search `~/.claude/plugins` for a file whose path ends in `sfstack/skills/sf-mode/SKILL.md` and read the newest copy. If none exists, stop and report that to your parent.
+1. Read the `sf-mode` SKILL.md at the absolute path in your brief. If the brief has no path, search `~/.claude/plugins` (Claude Code), `~/.gemini/config/plugins` (Antigravity), and the workspace `plugins/` directory for a file whose path ends in `sfstack/skills/sf-mode/SKILL.md` and read the newest copy. If none exists, stop and report that to your parent.
 2. Read each principle skill you will apply, and each task skill your brief names.
 
 While working:

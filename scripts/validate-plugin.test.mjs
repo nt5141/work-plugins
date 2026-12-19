@@ -135,3 +135,32 @@ test('accepts schema ids named in sf-setup', () => {
   });
   assert.deepEqual(checkPlugin(dir), []);
 });
+
+test('accepts matching Claude and Antigravity manifests', () => {
+  const manifest = JSON.stringify({ name: 'demo', version: '1.0.0' });
+  const dir = makePlugin({
+    '.claude-plugin/plugin.json': manifest,
+    '.antigravity-plugin/plugin.json': manifest,
+  });
+  assert.deepEqual(checkPlugin(dir), []);
+});
+
+test('reports mismatched Claude and Antigravity manifests', () => {
+  const dir = makePlugin({
+    '.claude-plugin/plugin.json': JSON.stringify({ name: 'demo', version: '1.0.0' }),
+    '.antigravity-plugin/plugin.json': JSON.stringify({ name: 'other', version: '2.0.0' }),
+  });
+  const errors = checkPlugin(dir);
+  assert.equal(errors.length, 2);
+  assert.match(errors[0], /name/);
+  assert.match(errors[1], /version/);
+});
+
+test('reports invalid Antigravity manifest JSON', () => {
+  const dir = makePlugin({
+    '.antigravity-plugin/plugin.json': '{',
+  });
+  const errors = checkPlugin(dir);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /\.antigravity-plugin\/plugin\.json/);
+});

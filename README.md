@@ -1,6 +1,6 @@
 # work-plugins
 
-A private Claude Code plugin marketplace for work.
+A private plugin marketplace for work, compatible with both **Claude Code** and **Antigravity CLI**.
 
 ## Plugins
 
@@ -10,6 +10,8 @@ A private Claude Code plugin marketplace for work.
 
 ## Install
 
+### Claude Code
+
 ```
 /plugin marketplace add nt5141/work-plugins
 /plugin install sfstack@work-plugins
@@ -17,18 +19,38 @@ A private Claude Code plugin marketplace for work.
 
 Inside this repo, `.claude/settings.json` already registers the marketplace and enables `sfstack`.
 
+### Antigravity CLI
+
+From a clone of this repo:
+
+```
+agy plugin install ./plugins/sfstack
+```
+
+Inside this repo, `.agents/plugins.json` already registers `plugins/` for automatic workspace discovery.
+
 ## Layout
 
 ```
-.claude-plugin/marketplace.json   marketplace catalog
-.claude/settings.json             marketplace + plugin enablement for this repo
+.agents/plugins.json              workspace plugin discovery for Antigravity
+.claude-plugin/marketplace.json   marketplace catalog for Claude Code
+.claude/settings.json             marketplace + plugin enablement for Claude Code
 plugins/<name>/
-  .claude-plugin/plugin.json      plugin manifest
-  skills/<skill>/SKILL.md         skills
+  .antigravity-plugin/plugin.json Antigravity plugin manifest
+  .claude-plugin/plugin.json      Claude Code plugin manifest
+  agents/<agent>.md               shared delegate agents
+  skills/<skill>/SKILL.md         shared skills
 ```
 
 ## Adding a plugin
 
-1. Create `plugins/<name>/.claude-plugin/plugin.json`.
-2. Add components at the plugin root (`skills/`, `commands/`, `agents/`, `hooks/`, `.mcp.json`).
-3. Add an entry to `.claude-plugin/marketplace.json`.
+1. Create `plugins/<name>/.claude-plugin/plugin.json` and `plugins/<name>/.antigravity-plugin/plugin.json` with matching `name` and `version`.
+2. Add components at the plugin root (`skills/`, `agents/`, `rules/`, `hooks.json`, `mcp_config.json`).
+3. Add an entry to `.claude-plugin/marketplace.json` (`.agents/plugins.json` discovers everything under `plugins/` automatically).
+4. Validate with both CLIs:
+   ```
+   npm test
+   npm run validate
+   claude plugin validate plugins/<name>
+   agy plugin validate --strict plugins/<name>
+   ```
