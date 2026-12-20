@@ -3,7 +3,7 @@
   "version": "0.4.0",
   "description": "Salesforce development stack for Claude Code: sf-mode playbooks, principles, review, scaffolding and in-org verification on frameworks you choose per project with sf-setup: Trigger Actions Framework, Nebula Logger, SOQL Lib, Apex Mockery, and HTTP callouts on Named Credentials with HTTP Mock Lib.",
   "author": {
-    "name": "nt4151"
+    "name": "nt5141"
   },
   "license": "MIT",
   "keywords": [

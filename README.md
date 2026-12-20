@@ -32,3 +32,7 @@ plugins/<name>/
 1. Create `plugins/<name>/.claude-plugin/plugin.json`.
 2. Add components at the plugin root (`skills/`, `commands/`, `agents/`, `hooks/`, `.mcp.json`).
 3. Add an entry to `.claude-plugin/marketplace.json`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
