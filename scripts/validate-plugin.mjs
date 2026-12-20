@@ -169,9 +169,38 @@ function checkFrameworkIds(root, errors) {
   }
 }
 
+function checkManifests(root, errors) {
+  const paths = {
+    claude: path.join(root, '.claude-plugin', 'plugin.json'),
+    antigravity: path.join(root, '.antigravity-plugin', 'plugin.json'),
+  };
+  const parsed = {};
+  for (const [label, file] of Object.entries(paths)) {
+    if (!fs.existsSync(file)) continue;
+    try {
+      parsed[label] = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (e) {
+      errors.push(`${rel(root, file)}: invalid JSON (${e.message})`);
+    }
+  }
+  if (parsed.claude && parsed.antigravity) {
+    if (parsed.claude.name !== parsed.antigravity.name) {
+      errors.push(
+        `.antigravity-plugin/plugin.json: name "${parsed.antigravity.name ?? ''}" must match .claude-plugin/plugin.json "${parsed.claude.name ?? ''}"`,
+      );
+    }
+    if (parsed.claude.version !== parsed.antigravity.version) {
+      errors.push(
+        `.antigravity-plugin/plugin.json: version "${parsed.antigravity.version ?? ''}" must match .claude-plugin/plugin.json "${parsed.claude.version ?? ''}"`,
+      );
+    }
+  }
+}
+
 export function checkPlugin(pluginDir) {
   const root = path.resolve(pluginDir);
   const errors = [];
+  checkManifests(root, errors);
   checkFrontmatter(root, errors);
   for (const file of walk(root)) {
     if (!/\.(md|json)$/.test(file)) continue;
