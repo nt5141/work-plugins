@@ -54,7 +54,7 @@ plugins/<name>/
    claude plugin validate plugins/<name>
    agy plugin validate --strict plugins/<name>
    ```
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
-
