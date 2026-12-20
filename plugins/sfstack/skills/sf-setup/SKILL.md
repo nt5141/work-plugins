@@ -44,7 +44,7 @@ Also:
 
 ## 3. Ask
 
-Ask one `AskUserQuestion` with `multiSelect: true` and one option per framework. Each option description is one line: what it's for, and `detected` or `chosen before` when that applies.
+Ask one multi-select question (`AskUserQuestion` with `multiSelect: true` in Claude Code, or `ask_question` with `is_multi_select: true` in Antigravity) with one option per framework. Each option description is one line: what it's for, and `detected` or `chosen before` when that applies.
 
 Pre-mark the frameworks that are detected or enabled in the existing file. When nothing is detected and there's no file, pre-mark all six, since that is the recommended stack.
 
