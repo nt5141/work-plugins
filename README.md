@@ -44,6 +44,13 @@ plugins/<name>/
 
 ## Adding a plugin
 
+1. Create `plugins/<name>/.claude-plugin/plugin.json`.
+2. Add components at the plugin root (`skills/`, `commands/`, `agents/`, `hooks/`, `.mcp.json`).
+3. Add an entry to `.claude-plugin/marketplace.json`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
 1. Create `plugins/<name>/.claude-plugin/plugin.json` and `plugins/<name>/.antigravity-plugin/plugin.json` with matching `name` and `version`.
 2. Add components at the plugin root (`skills/`, `agents/`, `rules/`, `hooks.json`, `mcp_config.json`).
 3. Add an entry to `.claude-plugin/marketplace.json` (`.agents/plugins.json` discovers everything under `plugins/` automatically).
