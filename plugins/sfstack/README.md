@@ -56,6 +56,8 @@ Then start any non-trivial Salesforce task with `/sfstack:sf-mode`:
 
 `sf-mode` restates the goal, picks a playbook, copies its steps into a todo list, and runs the other skills as the steps need them. It finishes with `verify-in-org` evidence and a PR body.
 
+Each implementation plan, including each plan in a superpowers roadmap (`docs/superpowers/plans/*.md`), gets its own branch cut from the latest `origin/main` and reaches `main` only through its own pull request. `branch-per-plan` applies this, and it removes the local-merge option from superpowers' `finishing-a-development-branch`. For hard enforcement, turn on branch protection for `main` on GitHub.
+
 ## Playbooks
 
 | Playbook | For |
@@ -75,6 +77,7 @@ Then start any non-trivial Salesforce task with `/sfstack:sf-mode`:
 |---|---|
 | `/sfstack:sf-setup` | Choosing a project's frameworks, saving them to `sfstack.json`, and adding them to the project. Runs only when you type it. |
 | `/sfstack:sf-mode` | Starting any non-trivial Salesforce task. Runs only when you type it. |
+| `/sfstack:branch-per-plan` | Starting or finishing an implementation plan: one branch from the latest `main` per plan, and one PR into `main` |
 | `/sfstack:scaffold-trigger-action` | Adding automation to an object through TAF |
 | `/sfstack:scaffold-selector` | Adding or extending a SOQL Lib selector |
 | `/sfstack:scaffold-callout` | Calling an external REST API: client class, Named Credential stubs, tests |
@@ -107,7 +110,7 @@ Every principle has rules in the [sfstack PMD ruleset](resources/pmd/sfstack-ape
 
 ## Autonomy
 
-sfstack proceeds on its own with local edits, feature-branch commits, read-only queries, anything in a scratch org, and validate-only deploys to sandboxes. It always asks before deploying to a sandbox or production org, running any command against production (validate-only included, with Developer Edition treated as production), writing data or running anonymous Apex outside a scratch org, changing org settings, installing packages, or pushing a branch.
+sfstack proceeds on its own with local edits, cutting a plan's branch from `origin/main`, commits on that branch, read-only queries, anything in a scratch org, and validate-only deploys to sandboxes. It always asks before deploying to a sandbox or production org, running any command against production (validate-only included, with Developer Edition treated as production), writing data or running anonymous Apex outside a scratch org, changing org settings, installing packages, or pushing a branch. It never commits on `main`, merges into `main` locally, or merges a PR, unless you say so in your own words.
 
 ## Reference docs
 
@@ -140,6 +143,7 @@ skills/
   sf-setup/SKILL.md              per-project framework choice
   sf-mode/SKILL.md               entry point
   sf-mode/playbooks/*.md
+  branch-per-plan/SKILL.md       one branch and one PR per plan
   principle-*/SKILL.md           one rule each
   apex-review/  lwc-review/  flow-review/
   scaffold-trigger-action/  scaffold-selector/  scaffold-callout/
