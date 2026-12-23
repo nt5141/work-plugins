@@ -16,6 +16,7 @@ The detailed standards live in two reference docs. Skills link to the section th
 ## Non-negotiables
 
 - **First message.** Restate the goal and the smallest change that meets it, then proceed.
+- **Branch per plan.** Before the first edit of any code playbook or implementation plan, cut its own branch from the latest `main` per [branch-per-plan](../branch-per-plan/SKILL.md), and finish with a pull request into `main`. Never commit on `main`, merge into it locally, or start the next plan from the previous plan's branch.
 - **Todo list.** Match the task to a playbook below and copy its steps into your todo/steps tool (`TodoWrite` in Claude Code, `update_steps` in Antigravity) before any other work. If no playbook fits, say so and write your own steps in the same style.
 - **Shape before code.** Name the data shape and the layer each change lives in (trigger action, service, selector, controller, LWC, Flow) before you write logic.
 - **Stack.** Use the frameworks the project has on, per [Project stack](#project-stack). With all of them on: new automation uses the Trigger Actions Framework, queries go through SOQL Lib selectors, logging goes through Nebula Logger, service tests use Apex Mockery, and callouts go through a `RestClient` subclass tested with HTTP Mock Lib. Never add a framework the project has off. Ask before adding one that's on but missing.
@@ -42,7 +43,7 @@ The framework ids are `trigger-actions-framework`, `soql-lib`, `nebula-logger`, 
 
 Know the org kind before any command against an org. It is a scratch org if its username is under `result.scratchOrgs` in `sf org list --json`. Otherwise run `sf data query --query "SELECT IsSandbox FROM Organization" --target-org <org>`. `true` means a sandbox, and `false` means production. Treat Developer Edition orgs as production.
 
-Proceed without asking on: local edits, commits on a feature branch, read-only queries, anything in a scratch org, and validate-only deploys (`sf project deploy validate`) to a sandbox.
+Proceed without asking on: local edits, creating a plan's branch from `origin/main` per [branch-per-plan](../branch-per-plan/SKILL.md), commits on that branch, read-only queries, anything in a scratch org, and validate-only deploys (`sf project deploy validate`) to a sandbox.
 
 Always pause before:
 - deploying (not validating) to any org that is not a scratch org,
@@ -51,6 +52,8 @@ Always pause before:
 - changing org settings, users, or permissions,
 - installing a package into an org,
 - pushing a branch or opening a PR.
+
+Never, unless the user's own words ask for it: commit on `main`, merge into `main` locally, push to `main`, or merge a PR.
 
 When asked whether to do something, give your real judgment. "This doesn't earn its place" is a valid answer.
 
@@ -70,6 +73,7 @@ Read the principle's skill in full before you apply it.
 
 ## Task skills
 
+- [branch-per-plan](../branch-per-plan/SKILL.md): one branch from the latest `main` per implementation plan, and one PR into `main` to finish it.
 - [scaffold-trigger-action](../scaffold-trigger-action/SKILL.md): new automation on an object through TAF.
 - [sf-setup](../sf-setup/SKILL.md): choose the project's frameworks and save them to `sfstack.json`. Runs only when the user types `/sfstack:sf-setup`.
 - [scaffold-selector](../scaffold-selector/SKILL.md): a new SOQL Lib selector for an object.

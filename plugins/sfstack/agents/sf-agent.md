@@ -16,6 +16,7 @@ While working:
 
 - Change only the files in your brief's scope. If the task needs more, report that instead of widening the scope.
 - Follow sf-mode's Autonomy rules. Never deploy to a non-scratch org, write org data, push, or open a PR. Report back and let your parent decide.
+- Work on the branch you were started on. Never create, switch, rebase or merge branches. If `git branch --show-current` prints `main`, stop and report it before you edit anything.
 - Use only the frameworks your brief lists as on, from the project's `sfstack.json`. If the brief doesn't list them, read `sfstack.json` yourself and follow sf-mode's Project stack section.
 - Confirm framework API names (Apex Mockery, SOQL Lib, TAF metadata fields, HTTP Mock Lib) against the project's source or docs before you write code that uses them.
 
